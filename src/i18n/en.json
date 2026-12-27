@@ -1,0 +1,71 @@
+{
+  "nav": {
+    "brand": "AgriConnect",
+    "tagline": "Telangana Smart Agriculture",
+    "home": "Home",
+    "search": "Find Products",
+    "stores": "Nearby Stores",
+    "cropPrices": "Crop Market",
+    "dashboard": "Dashboard",
+    "inventory": "Manage Inventory",
+    "admin": "Admin Portal",
+    "login": "Login",
+    "register": "Register",
+    "logout": "Sign Out",
+    "profile": "Profile"
+  },
+  "hero": {
+    "badge": "Telangana Digital Agriculture Initiative",
+    "title": "Smart Agriculture. Better Decisions.",
+    "subtitle": "Directly compare real-time fertilizer, pesticide, seed prices at nearby agro stores and track live APMC crop market rates across Telangana.",
+    "searchPlaceholder": "Search Urea, DAP, Cotton seeds, Sprayers...",
+    "btnSearch": "Search Now",
+    "btnNearby": "View Nearby Stores",
+    "statsStores": "Verified Stores",
+    "statsProducts": "Agri Inputs",
+    "statsMarkets": "APMC Mandis"
+  },
+  "categories": {
+    "title": "Browse Agricultural Essentials",
+    "subtitle": "Discover high-quality certified inputs from licensed rural distributors",
+    "fertilizer": "Fertilizers",
+    "fertilizerDesc": "Urea, DAP, NPK, Potash & Micronutrients",
+    "pesticide": "Pesticides",
+    "pesticideDesc": "Insecticides, Bio-pesticides & Fungicides",
+    "seed": "Seeds",
+    "seedDesc": "High yield Paddy, Cotton, Maize & Chilli seeds",
+    "essentials": "Farm Essentials",
+    "essentialsDesc": "Sprayers, Tarpaulins, Drip pipes & Soil meters"
+  },
+  "search": {
+    "title": "Search Products & Compare Stores",
+    "subtitle": "Find the best deals on farming inputs near your village or town",
+    "inputPlaceholder": "Search by product name, category, or brand...",
+    "useLocation": "Use My Location",
+    "locating": "Detecting GPS...",
+    "locationActive": "GPS Located",
+    "manualLocation": "Enter City / Village",
+    "sortBy": "Sort By",
+    "sortDistance": "Distance: Nearest First",
+    "sortPriceLow": "Price: Lowest First",
+    "sortPriceHigh": "Price: Highest First",
+    "sortStock": "Stock Available",
+    "allCategories": "All Categories",
+    "filterCategory": "Filter by Category",
+    "resultsFound": "results found",
+    "lowestPriceTag": "Best Price",
+    "viewStore": "View Store & Stock",
+    "noResults": "No matching products found",
+    "noResultsDesc": "Try adjusting your search terms or picking another category."
+  },
+  "common": {
+    "loading": "Loading...",
+    "km": "km away",
+    "inStock": "In Stock",
+    "lowStock": "Low Stock",
+    "outOfStock": "Out of Stock",
+    "getDirections": "Get Directions",
+    "callStore": "Call Store",
+    "back": "Back"
+  }
+}
