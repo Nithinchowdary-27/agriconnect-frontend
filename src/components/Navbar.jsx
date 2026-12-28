@@ -57,7 +57,7 @@ export default function Navbar() {
           <span>Kisan Helpline: <a href="tel:18001801551" className="font-semibold text-white underline hover:text-amber-300">1800-180-1551</a> (Toll Free)</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="hidden sm:inline text-emerald-200">Govt. of Telangana Agri Portal</span>
+          <span className="hidden sm:inline text-emerald-200">Live Mandi Data: data.gov.in</span>
           <div className="flex items-center gap-1 bg-[#152e24] px-2 py-0.5 rounded text-[11px] font-medium">
             <Globe className="w-3 h-3 text-amber-400" />
             <button 
