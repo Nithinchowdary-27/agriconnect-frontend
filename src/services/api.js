@@ -740,3 +740,18 @@ export async function identifyProductImage(file) {
   });
   return response.data?.data?.identification;
 }
+
+
+export async function createProduct({ name, category, unit, description = '' }) {
+  const response = await apiClient.post('/products', {
+    name: String(name || '').trim(),
+    category: toBackendCategory(category) || category,
+    unit: String(unit || '').trim(),
+    description: String(description || '').trim()
+  });
+  const data = response.data?.data || {};
+  return {
+    product: normalizeProduct(data.product),
+    created: Boolean(data.created)
+  };
+}

@@ -18,6 +18,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import * as api from '../services/api';
 import StockBadge from '../components/StockBadge';
+import AddInventoryModal from '../components/AddInventoryModal';
 import Loader from '../components/Loader';
 import { formatCurrency } from '../utils/formatters';
 import { useToast } from '../context/ToastContext';
@@ -488,93 +489,17 @@ export default function OwnerDashboard() {
       </div>
 
       {/* Add New Product Modal */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-scale-up">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="font-bold text-slate-900 text-base flex items-center gap-2">
-                <PlusCircle className="w-5 h-5 text-[#1F6F43]" />
-                <span>Add Product to Store</span>
-              </h3>
-              <button
-                onClick={() => setShowAddModal(false)}
-                className="text-slate-400 hover:text-slate-600 p-1"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddNewItem} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Select Product Catalog Entry
-                </label>
-                <select
-                  required
-                  value={selectedNewProduct}
-                  onChange={(e) => setSelectedNewProduct(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#1F6F43]"
-                >
-                  <option value="">-- Choose a Product --</option>
-                  {allProducts.map((p) => (
-                    <option key={p.product_id} value={p.product_id}>
-                      {p.name} ({p.category})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Store Price (₹)
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    placeholder="e.g. 266"
-                    value={newPrice}
-                    onChange={(e) => setNewPrice(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">
-                    Initial Stock
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min="0"
-                    placeholder="e.g. 100"
-                    value={newStock}
-                    onChange={(e) => setNewStock(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl bg-[#1F6F43] text-white text-xs font-bold hover:bg-[#1B3A2D] shadow"
-                >
-                  Add Item
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <AddInventoryModal
+        isOpen={showAddModal}
+        onClose={() => setShowAddModal(false)}
+        storeId={storeId}
+        allProducts={allProducts}
+        existingProductIds={inventory.map((item) => item.product_id)}
+        onSuccess={async () => {
+          await fetchStoreData();
+        }}
+        showToast={showToast}
+      />
     </div>
   );
 }
