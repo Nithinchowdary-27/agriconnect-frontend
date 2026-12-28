@@ -23,7 +23,8 @@
     "btnNearby": "View Nearby Stores",
     "statsStores": "Approved Stores",
     "statsProducts": "Agri Inputs",
-    "statsMarkets": "APMC Mandis"
+    "statsMarkets": "APMC Mandis",
+    "scanBtn": "Scan Photo"
   },
   "categories": {
     "title": "Browse Agricultural Essentials",
@@ -56,7 +57,21 @@
     "lowestPriceTag": "Best Price",
     "viewStore": "View Store & Stock",
     "noResults": "No matching products found",
-    "noResultsDesc": "Try adjusting your search terms or picking another category."
+    "noResultsDesc": "Try adjusting your search terms or picking another category.",
+    "takePhoto": "Take Photo",
+    "uploadPhoto": "Upload Photo",
+    "scanning": "Reading label...",
+    "scanHint": "Take a clear photo of the front label of a pesticide, fertilizer, or seed pack",
+    "detectedLabel": "Detected from photo",
+    "activeIngredient": "Active / Formula",
+    "tryAlternate": "Try instead",
+    "clearScan": "Clear scan",
+    "scanNotConfigured": "Image scan is not configured yet (GEMINI_API_KEY missing).",
+    "confidenceHigh": "High match",
+    "confidenceMedium": "Medium match",
+    "confidenceLow": "Low match",
+    "scanEmptyHint": "Tap an alternate term above or edit the search box to match nearby store stock.",
+    "editQueryHint": "Edit the search box above if the label text looks off"
   },
   "common": {
     "loading": "Loading...",

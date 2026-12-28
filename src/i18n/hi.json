@@ -23,7 +23,8 @@
     "btnNearby": "निकटतम दुकानें देखें",
     "statsStores": "अनुमोदित दुकानें",
     "statsProducts": "कृषि उत्पाद",
-    "statsMarkets": "कृषि उपज मंडियां"
+    "statsMarkets": "कृषि उपज मंडियां",
+    "scanBtn": "फोटो स्कैन"
   },
   "categories": {
     "title": "कृषि उत्पाद श्रेणियां",
@@ -56,7 +57,21 @@
     "lowestPriceTag": "सर्वोत्तम मूल्य",
     "viewStore": "दुकान एवं स्टॉक देखें",
     "noResults": "कोई उत्पाद नहीं मिला",
-    "noResultsDesc": "कृपया खोज शब्द बदलें या अन्य श्रेणी चुनें।"
+    "noResultsDesc": "कृपया खोज शब्द बदलें या अन्य श्रेणी चुनें।",
+    "takePhoto": "फोटो खींचें",
+    "uploadPhoto": "फोटो अपलोड",
+    "scanning": "लेबल पढ़ा जा रहा है...",
+    "scanHint": "कीटनाशक, खाद या बीज के पैकेट के सामने की साफ फोटो लें",
+    "detectedLabel": "फोटो से पहचाना गया",
+    "activeIngredient": "तत्व / फॉर्मूला",
+    "tryAlternate": "ये भी आज़माएं",
+    "clearScan": "स्कैन हटाएं",
+    "scanNotConfigured": "इमेज स्कैन अभी सेटअप नहीं है (GEMINI_API_KEY आवश्यक है)।",
+    "confidenceHigh": "उच्च सटीकता",
+    "confidenceMedium": "मध्यम सटीकता",
+    "confidenceLow": "कम सटीकता",
+    "scanEmptyHint": "ऊपर दिए गए विकल्प आज़माएं या सर्च बॉक्स में नाम बदलकर खोजें।",
+    "editQueryHint": "नाम गलत लगे तो ऊपर सर्च बॉक्स में सुधारकर खोजें"
   },
   "common": {
     "loading": "लोड हो रहा है...",

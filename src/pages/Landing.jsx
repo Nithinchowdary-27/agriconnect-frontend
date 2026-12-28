@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { 
-  Search, 
+  Search,
+  Camera,
   MapPin, 
   TrendingUp, 
   ShieldCheck, 
@@ -15,11 +16,38 @@ import {
   BadgeIndianRupee
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import * as api from '../services/api';
 
 export default function Landing() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
+  const heroScanInputRef = useRef(null);
+  const [stats, setStats] = useState({ markets: 84, districts: 28, products: null });
+
+  useEffect(() => {
+    let active = true;
+    Promise.allSettled([api.getMarkets(), api.getAllProducts()]).then(([mRes, pRes]) => {
+      if (!active) return;
+      const markets = mRes.status === 'fulfilled' && Array.isArray(mRes.value) ? mRes.value : [];
+      const products = pRes.status === 'fulfilled' && Array.isArray(pRes.value) ? pRes.value : [];
+      const districtCount = new Set(markets.map((m) => m.district).filter(Boolean)).size;
+      setStats({
+        markets: markets.length || 84,
+        districts: districtCount || 28,
+        products: products.length > 0 ? (products.length >= 100 ? '100+' : products.length) : null
+      });
+    });
+    return () => { active = false; };
+  }, []);
+
+  const handleHeroScanFile = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) {
+      navigate('/search', { state: { scanFile: file } });
+    }
+  };
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
@@ -94,6 +122,24 @@ export default function Landing() {
                 className="w-full py-2.5 text-sm sm:text-base outline-none text-slate-800 placeholder-slate-400 font-medium"
               />
             </div>
+            <input
+              ref={heroScanInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={handleHeroScanFile}
+            />
+            <button
+              type="button"
+              onClick={() => heroScanInputRef.current?.click()}
+              title={t('hero.scanBtn')}
+              aria-label={t('hero.scanBtn')}
+              className="px-4 py-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 text-sm shrink-0"
+            >
+              <Camera className="w-4 h-4 text-amber-600" />
+              <span className="sm:hidden">{t('hero.scanBtn')}</span>
+            </button>
             <button
               type="submit"
               className="px-6 py-3.5 bg-[#1F6F43] hover:bg-[#1B3A2D] text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm sm:text-base"
@@ -124,15 +170,15 @@ export default function Landing() {
           {/* Quick Metrics Bar */}
           <div className="mt-12 grid grid-cols-3 max-w-lg mx-auto bg-white/80 backdrop-blur rounded-2xl p-4 border border-slate-200 shadow-sm divide-x divide-slate-100">
             <div>
-              <div className="text-xl sm:text-2xl font-black text-[#1F6F43]">10+</div>
-              <div className="text-[11px] sm:text-xs text-slate-500 font-medium">{t('hero.statsStores')}</div>
+              <div className="text-xl sm:text-2xl font-black text-[#1F6F43]">{stats.districts}</div>
+              <div className="text-[11px] sm:text-xs text-slate-500 font-medium">{t('hero.statsDistricts')}</div>
             </div>
             <div>
-              <div className="text-xl sm:text-2xl font-black text-[#1F6F43]">20+</div>
+              <div className="text-xl sm:text-2xl font-black text-[#1F6F43]">{stats.products ?? '—'}</div>
               <div className="text-[11px] sm:text-xs text-slate-500 font-medium">{t('hero.statsProducts')}</div>
             </div>
             <div>
-              <div className="text-xl sm:text-2xl font-black text-[#1F6F43]">7+</div>
+              <div className="text-xl sm:text-2xl font-black text-[#1F6F43]">{stats.markets}</div>
               <div className="text-[11px] sm:text-xs text-slate-500 font-medium">{t('hero.statsMarkets')}</div>
             </div>
           </div>

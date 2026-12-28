@@ -729,3 +729,14 @@ export async function syncCropPrices({
   const response = await apiClient.post('/admin/crop-prices/sync', payload);
   return response.data?.data || {};
 }
+
+
+export async function identifyProductImage(file) {
+  const formData = new FormData();
+  formData.append('image', file);
+  const response = await apiClient.post('/products/identify-image', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 25000
+  });
+  return response.data?.data?.identification;
+}
