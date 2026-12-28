@@ -707,3 +707,15 @@ export async function deleteUser(userId) {
   await apiClient.delete(`/admin/users/${userId}`);
   return { success: true };
 }
+
+export async function syncCropPrices({
+  state = 'Telangana',
+  commodity,
+  limit = 200,
+  auto_create_markets = false
+} = {}) {
+  const payload = { state, limit, auto_create_markets };
+  if (commodity) payload.commodity = commodity;
+  const response = await apiClient.post('/admin/crop-prices/sync', payload);
+  return response.data?.data || {};
+}

@@ -13,7 +13,8 @@ import {
   Edit3, 
   Package, 
   FileCheck2,
-  AlertCircle
+  AlertCircle,
+  RefreshCw
 } from 'lucide-react';
 import * as api from '../services/api';
 import Loader from '../components/Loader';
@@ -37,6 +38,7 @@ export default function AdminDashboard() {
   const [newCropMarket, setNewCropMarket] = useState('');
   const [newCropPrice, setNewCropPrice] = useState('');
   const [newCropVariety, setNewCropVariety] = useState('');
+  const [syncingPrices, setSyncingPrices] = useState(false);
 
   const fetchAdminData = async () => {
     try {
@@ -136,6 +138,25 @@ export default function AdminDashboard() {
       fetchAdminData();
     } catch (err) {
       showToast(err.message || 'Error deleting entry', 'error');
+    }
+  };
+
+  const handleSyncLivePrices = async () => {
+    try {
+      setSyncingPrices(true);
+      const res = await api.syncCropPrices({ state: 'Telangana', limit: 200 });
+      const upserted = res.upserted_count ?? 0;
+      const fetched = res.fetched_count ?? 0;
+      const unmatched = res.skipped_unmatched_count ?? 0;
+      const msg = upserted > 0
+        ? `Synced ${upserted} live prices (${unmatched} unmatched markets)`
+        : `Fetched ${fetched} records, 0 matched (${unmatched} unmatched markets)`;
+      showToast(msg, upserted > 0 ? 'success' : 'info');
+      fetchAdminData();
+    } catch (err) {
+      showToast(err.message || 'Live sync failed', 'error');
+    } finally {
+      setSyncingPrices(false);
     }
   };
 
@@ -292,6 +313,16 @@ export default function AdminDashboard() {
               <option value="Chilli">Chilli (మిర్చి)</option>
               <option value="Groundnut">Groundnut (వేరుశనగ)</option>
             </select>
+
+            <button
+              type="button"
+              onClick={handleSyncLivePrices}
+              disabled={syncingPrices}
+              className="px-3.5 py-1.5 bg-sky-600 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 hover:bg-sky-700 disabled:opacity-60 shadow"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${syncingPrices ? 'animate-spin' : ''}`} />
+              <span>{syncingPrices ? 'Syncing...' : 'Sync Live Prices'}</span>
+            </button>
 
             <button
               onClick={() => setShowAddCropModal(true)}
