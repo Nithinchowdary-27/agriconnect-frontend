@@ -92,15 +92,10 @@ export default function StoreDetails() {
         <div className="flex flex-col lg:flex-row justify-between gap-6">
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="bg-emerald-100 text-[#1F6F43] font-bold text-xs px-2.5 py-0.5 rounded-full flex items-center gap-1">
+              <span className={`${store.status === 'approved' ? 'bg-emerald-100 text-[#1F6F43]' : 'bg-amber-100 text-amber-800'} font-bold text-xs px-2.5 py-0.5 rounded-full flex items-center gap-1`}>
                 <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Verified Agro Dealer</span>
+                <span>{store.status === 'approved' ? 'Approved Store' : 'Pending Verification'}</span>
               </span>
-              {store.status === 'approved' && (
-                <span className="bg-slate-100 text-slate-700 font-bold text-xs px-2 py-0.5 rounded-full">
-                  Govt Licensed
-                </span>
-              )}
             </div>
 
             <h1 className="text-2xl sm:text-4xl font-black text-slate-900 tracking-tight">
