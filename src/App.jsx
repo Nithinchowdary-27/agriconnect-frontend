@@ -22,6 +22,9 @@ import CropMarket from './pages/CropMarket';
 import OwnerDashboard from './pages/OwnerDashboard';
 import AdminDashboard from './pages/AdminDashboard';
 import Profile from './pages/Profile';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
+import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -44,6 +47,9 @@ export default function App() {
                     <Route path="/stores/:storeId" element={<StoreDetails />} />
                     <Route path="/crop-prices" element={<CropMarket />} />
                     <Route path="/crop-market" element={<Navigate to="/crop-prices" replace />} />
+                    <Route path="/privacy" element={<Privacy />} />
+                    <Route path="/terms" element={<Terms />} />
+                    <Route path="/contact" element={<Contact />} />
 
                     {/* Role Protected Routes */}
                     <Route

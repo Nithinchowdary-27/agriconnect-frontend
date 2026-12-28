@@ -15,19 +15,19 @@
     "profile": "Profile"
   },
   "hero": {
-    "badge": "Telangana Digital Agriculture Initiative",
+    "badge": "Telangana Smart Agriculture Platform",
     "title": "Smart Agriculture. Better Decisions.",
     "subtitle": "Directly compare real-time fertilizer, pesticide, seed prices at nearby agro stores and track live APMC crop market rates across Telangana.",
     "searchPlaceholder": "Search Urea, DAP, Cotton seeds, Sprayers...",
     "btnSearch": "Search Now",
     "btnNearby": "View Nearby Stores",
-    "statsStores": "Verified Stores",
+    "statsStores": "Approved Stores",
     "statsProducts": "Agri Inputs",
     "statsMarkets": "APMC Mandis"
   },
   "categories": {
     "title": "Browse Agricultural Essentials",
-    "subtitle": "Discover high-quality certified inputs from licensed rural distributors",
+    "subtitle": "Browse agricultural inputs listed by admin-approved local agro stores",
     "fertilizer": "Fertilizers",
     "fertilizerDesc": "Urea, DAP, NPK, Potash & Micronutrients",
     "pesticide": "Pesticides",

@@ -504,6 +504,7 @@ export async function getCropPrices({ crop = 'Paddy', userLat = null, userLng = 
       state: m.state,
       price: Number(m.price_per_quintal),
       date: m.price_date,
+      source: m.source || '',
       variety: m.source === 'data.gov.in' ? 'Live Govt (data.gov.in)' : m.source === 'manual' ? 'Manual Entry' : m.source || 'Standard',
       distance:
         m.distance_km !== undefined && m.distance_km !== null
@@ -518,7 +519,9 @@ export async function getCropPrices({ crop = 'Paddy', userLat = null, userLng = 
       highestPrice,
       lowestPrice,
       averagePrice: Number(d.average_price) || 0,
-      marketsCount: prices.length
+      marketsCount: prices.length,
+      lastUpdated: [...new Set(prices.map((p) => p.date).filter(Boolean))].sort().pop() || null,
+      sources: [...new Set(prices.map((p) => p.source).filter(Boolean))]
     };
   } catch (err) {
     if (err.status === 404) {
@@ -528,7 +531,9 @@ export async function getCropPrices({ crop = 'Paddy', userLat = null, userLng = 
         highestPrice: 0,
         lowestPrice: 0,
         averagePrice: 0,
-        marketsCount: 0
+        marketsCount: 0,
+        lastUpdated: null,
+        sources: []
       };
     }
     throw err;

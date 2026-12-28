@@ -1,8 +1,10 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sprout, Phone, Mail, MapPin, ExternalLink, Shield } from 'lucide-react';
+import { Sprout, Phone, Mail, MapPin, Shield } from 'lucide-react';
 
 export default function Footer() {
+  const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL || '';
+
   return (
     <footer className="bg-[#1B3A2D] text-slate-300 pt-12 pb-8 border-t border-emerald-950 mt-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -16,11 +18,12 @@ export default function Footer() {
               <span className="text-xl font-bold text-white tracking-tight">AgriConnect</span>
             </div>
             <p className="text-sm text-emerald-100/70 leading-relaxed">
-              Empowering farmers across Telangana with direct price transparency, genuine seed & fertilizer stock lookup, and verified APMC market rates.
+              Helping farmers across Telangana compare local seed and fertilizer prices and check
+              indicative APMC mandi rates sourced from Agmarknet (data.gov.in).
             </p>
             <div className="flex items-center gap-2 text-xs text-amber-300 bg-[#152e24] px-3 py-1.5 rounded-lg w-fit">
               <Shield className="w-4 h-4 shrink-0" />
-              <span>Certified Agri Dealer Verification</span>
+              <span>Admin-Reviewed Store Listings</span>
             </div>
           </div>
 
@@ -78,13 +81,13 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Column 4: Emergency Contacts & Helplines */}
+          {/* Column 4: Farmer Support */}
           <div className="space-y-3">
-            <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">Farmer Support</h4>
+            <h4 className="text-white font-semibold text-sm uppercase tracking-wider mb-4">Support & Info</h4>
             <div className="flex items-start gap-3 text-sm">
               <Phone className="w-4 h-4 text-emerald-400 mt-1 shrink-0" />
               <div>
-                <div className="text-xs text-slate-400">Kisan Call Center (24/7)</div>
+                <div className="text-xs text-slate-400">Kisan Call Center (24/7 Public Helpline)</div>
                 <a href="tel:18001801551" className="text-white font-semibold hover:text-amber-300">
                   1800-180-1551 (Toll-Free)
                 </a>
@@ -94,25 +97,34 @@ export default function Footer() {
               <Mail className="w-4 h-4 text-emerald-400 mt-1 shrink-0" />
               <div>
                 <div className="text-xs text-slate-400">AgriConnect Support</div>
-                <span className="text-white">support@agriconnect.ts.gov.in</span>
+                {supportEmail ? (
+                  <a href={`mailto:${supportEmail}`} className="text-white hover:text-amber-300 break-all">
+                    {supportEmail}
+                  </a>
+                ) : (
+                  <Link to="/contact" className="text-white hover:text-amber-300 underline decoration-dotted">
+                    View Contact Details
+                  </Link>
+                )}
               </div>
             </div>
             <div className="flex items-start gap-3 text-sm">
               <MapPin className="w-4 h-4 text-emerald-400 mt-1 shrink-0" />
               <div>
-                <div className="text-xs text-slate-400">Regional HQ</div>
-                <span className="text-white">Rythu Samakhya Bhavan, Hyderabad</span>
+                <div className="text-xs text-slate-400">Service Region</div>
+                <span className="text-white">Hyderabad, Telangana</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-emerald-200/60 gap-3">
-          <p>© {new Date().getFullYear()} AgriConnect Platform. Designed for Telangana Agriculture Ecosystem.</p>
-          <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1">
-              Data synchronized with mock state & REST API ready
-            </span>
+        <div className="pt-6 flex flex-col sm:flex-row justify-between items-center text-xs text-emerald-200/70 gap-3">
+          <p>© {new Date().getFullYear()} AgriConnect. Independent platform for Telangana farmers.</p>
+          <div className="flex flex-wrap items-center justify-center gap-4">
+            <Link to="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link to="/terms" className="hover:text-white transition-colors">Terms of Use</Link>
+            <Link to="/contact" className="hover:text-white transition-colors">Contact</Link>
+            <span className="text-emerald-200/60">Mandi Source: Agmarknet (data.gov.in)</span>
           </div>
         </div>
       </div>
