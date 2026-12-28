@@ -504,7 +504,7 @@ export async function getCropPrices({ crop = 'Paddy', userLat = null, userLng = 
       state: m.state,
       price: Number(m.price_per_quintal),
       date: m.price_date,
-      variety: m.source === 'manual' ? 'Modal Rate' : m.source || 'Standard',
+      variety: m.source === 'data.gov.in' ? 'Live Govt (data.gov.in)' : m.source === 'manual' ? 'Manual Entry' : m.source || 'Standard',
       distance:
         m.distance_km !== undefined && m.distance_km !== null
           ? Number(Number(m.distance_km).toFixed(1))
@@ -549,7 +549,7 @@ export async function getCropPriceRecords({ crop, page = 1, per_page = 50 } = {}
     district: rec.market?.district || '',
     price: Number(rec.price_per_quintal),
     date: rec.price_date,
-    variety: rec.source === 'manual' ? 'Modal Rate' : rec.source || 'manual'
+    variety: rec.source === 'data.gov.in' ? 'Live Govt (data.gov.in)' : rec.source === 'manual' ? 'Manual Entry' : rec.source || 'manual'
   }));
   return { prices, meta: response.data?.meta };
 }

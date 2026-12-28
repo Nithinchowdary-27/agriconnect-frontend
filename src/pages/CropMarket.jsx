@@ -26,7 +26,7 @@ export default function CropMarket() {
 
   useEffect(() => {
     api.getCrops().then((list) => {
-      if (Array.isArray(list) && list.length) setCrops([...new Set([...DEFAULT_CROPS, ...list.filter(Boolean)])]);
+      if (Array.isArray(list) && list.length) { const live = [...new Set(list.filter(Boolean))]; setCrops(live); setSelectedCrop((p) => (live.includes(p) ? p : live[0])); }
     }).catch(() => {});
   }, []);
   const [data, setData] = useState({ prices: [], highestPrice: 0, lowestPrice: 0 });
