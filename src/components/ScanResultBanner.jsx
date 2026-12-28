@@ -1,5 +1,13 @@
 import React from 'react';
-import { AlertCircle, CheckCircle2, Loader2, Sparkles, X } from 'lucide-react';
+import {
+  AlertCircle,
+  Camera,
+  CheckCircle2,
+  Loader2,
+  Sparkles,
+  Upload,
+  X
+} from 'lucide-react';
 
 const CONFIDENCE_STYLES = {
   high: 'bg-emerald-100 text-emerald-800 border-emerald-200',
@@ -14,6 +22,8 @@ export default function ScanResultBanner({
   scanError,
   activeQuery,
   onSelectQuery,
+  onRetake,
+  onUpload,
   onClear,
   t
 }) {
@@ -143,6 +153,31 @@ export default function ScanResultBanner({
             </p>
           </>
         ) : null}
+
+        {!scanning && (onRetake || onUpload) && (
+          <div className="flex flex-wrap items-center gap-2 pt-1.5">
+            {onRetake && (
+              <button
+                type="button"
+                onClick={onRetake}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-amber-50 text-amber-900 border border-amber-200 text-[11px] font-bold transition-colors"
+              >
+                <Camera className="w-3 h-3 text-amber-600" />
+                <span>{t('search.retakePhoto')}</span>
+              </button>
+            )}
+            {onUpload && (
+              <button
+                type="button"
+                onClick={onUpload}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-[11px] font-bold transition-colors"
+              >
+                <Upload className="w-3 h-3 text-[#1F6F43]" />
+                <span>{t('search.uploadNew')}</span>
+              </button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

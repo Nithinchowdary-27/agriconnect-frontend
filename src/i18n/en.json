@@ -71,7 +71,9 @@
     "confidenceMedium": "Medium match",
     "confidenceLow": "Low match",
     "scanEmptyHint": "Tap an alternate term above or edit the search box to match nearby store stock.",
-    "editQueryHint": "Edit the search box above if the label text looks off"
+    "editQueryHint": "Edit the search box above if the label text looks off",
+    "retakePhoto": "Retake",
+    "uploadNew": "New upload"
   },
   "common": {
     "loading": "Loading...",

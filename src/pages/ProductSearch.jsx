@@ -57,6 +57,7 @@ export default function ProductSearch() {
   const [scanning, setScanning] = useState(false);
   const [scanResult, setScanResult] = useState(null);
   const [scanError, setScanError] = useState('');
+  const hasActiveScan = Boolean(previewUrl || scanning || scanResult || scanError);
 
   const queryRef = useRef(query);
   const cameraInputRef = useRef(null);
@@ -284,43 +285,44 @@ export default function ProductSearch() {
           </button>
         </form>
 
-        {/* Camera Capture & Image Upload Bar */}
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            ref={cameraInputRef}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={handleFileChange}
-          />
-          <input
-            ref={uploadInputRef}
-            type="file"
-            accept="image/jpeg,image/png,image/webp,image/*"
-            className="hidden"
-            onChange={handleFileChange}
-          />
-          <button
-            type="button"
-            disabled={scanning}
-            onClick={() => cameraInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-colors disabled:opacity-60"
-          >
-            <Camera className="w-4 h-4 text-amber-600" />
-            <span>{t('search.takePhoto')}</span>
-          </button>
-          <button
-            type="button"
-            disabled={scanning}
-            onClick={() => uploadInputRef.current?.click()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold transition-colors disabled:opacity-60"
-          >
-            <Upload className="w-4 h-4 text-[#1F6F43]" />
-            <span>{t('search.uploadPhoto')}</span>
-          </button>
-          <span className="text-[11px] text-slate-500">{t('search.scanHint')}</span>
-        </div>
+        {/* Hidden file inputs stay mounted for both toolbar and banner buttons */}
+        <input
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          className="hidden"
+          onChange={handleFileChange}
+        />
+        <input
+          ref={uploadInputRef}
+          type="file"
+          accept="image/jpeg,image/png,image/webp,image/*"
+          className="hidden"
+          onChange={handleFileChange}
+        />
+
+        {!hasActiveScan && (
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => cameraInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition-colors"
+            >
+              <Camera className="w-4 h-4 text-amber-600" />
+              <span>{t('search.takePhoto')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => uploadInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200 text-xs font-bold transition-colors"
+            >
+              <Upload className="w-4 h-4 text-[#1F6F43]" />
+              <span>{t('search.uploadPhoto')}</span>
+            </button>
+            <span className="text-[11px] text-slate-500">{t('search.scanHint')}</span>
+          </div>
+        )}
 
         <ScanResultBanner
           previewUrl={previewUrl}
@@ -329,6 +331,8 @@ export default function ProductSearch() {
           scanError={scanError}
           activeQuery={query}
           onSelectQuery={applyDetectedQuery}
+          onRetake={() => cameraInputRef.current?.click()}
+          onUpload={() => uploadInputRef.current?.click()}
           onClear={handleClearScan}
           t={t}
         />

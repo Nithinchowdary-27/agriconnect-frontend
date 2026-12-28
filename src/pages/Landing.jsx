@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { 
   Search,
   Camera,
+  Upload,
   MapPin, 
   TrendingUp, 
   ShieldCheck, 
@@ -22,7 +23,8 @@ export default function Landing() {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
-  const heroScanInputRef = useRef(null);
+  const heroCameraInputRef = useRef(null);
+  const heroUploadInputRef = useRef(null);
   const [stats, setStats] = useState({ markets: 84, districts: 28, products: null });
 
   useEffect(() => {
@@ -122,24 +124,6 @@ export default function Landing() {
                 className="w-full py-2.5 text-sm sm:text-base outline-none text-slate-800 placeholder-slate-400 font-medium"
               />
             </div>
-            <input
-              ref={heroScanInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={handleHeroScanFile}
-            />
-            <button
-              type="button"
-              onClick={() => heroScanInputRef.current?.click()}
-              title={t('hero.scanBtn')}
-              aria-label={t('hero.scanBtn')}
-              className="px-4 py-3 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 text-sm shrink-0"
-            >
-              <Camera className="w-4 h-4 text-amber-600" />
-              <span className="sm:hidden">{t('hero.scanBtn')}</span>
-            </button>
             <button
               type="submit"
               className="px-6 py-3.5 bg-[#1F6F43] hover:bg-[#1B3A2D] text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm sm:text-base"
@@ -148,6 +132,41 @@ export default function Landing() {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          {/* Direct Camera & Upload Options */}
+          <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5">
+            <input
+              ref={heroCameraInputRef}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={handleHeroScanFile}
+            />
+            <input
+              ref={heroUploadInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/*"
+              className="hidden"
+              onChange={handleHeroScanFile}
+            />
+            <button
+              type="button"
+              onClick={() => heroCameraInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold shadow-sm transition-colors"
+            >
+              <Camera className="w-4 h-4 text-amber-600" />
+              <span>{t('search.takePhoto')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => heroUploadInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-xs font-bold shadow-sm transition-colors"
+            >
+              <Upload className="w-4 h-4 text-[#1F6F43]" />
+              <span>{t('search.uploadPhoto')}</span>
+            </button>
+          </div>
 
           {/* Quick Links & CTA */}
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
