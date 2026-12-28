@@ -43,6 +43,7 @@ export default function App() {
                     <Route path="/stores" element={<NearbyMap />} />
                     <Route path="/stores/:storeId" element={<StoreDetails />} />
                     <Route path="/crop-prices" element={<CropMarket />} />
+                    <Route path="/crop-market" element={<Navigate to="/crop-prices" replace />} />
 
                     {/* Role Protected Routes */}
                     <Route
