@@ -101,7 +101,7 @@ export default function Register() {
       if (user.role === 'store_owner') {
         navigate('/owner-dashboard');
       } else {
-        navigate('/farmer-dashboard');
+        navigate('/home');
       }
     } catch (err) {
       setError(err.message || 'Registration failed');

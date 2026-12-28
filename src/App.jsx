@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -11,6 +11,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import ErrorBoundary from './components/ErrorBoundary';
 
 // Pages
+import Welcome from './pages/Welcome';
 import Landing from './pages/Landing';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -27,74 +28,118 @@ import Terms from './pages/Terms';
 import Contact from './pages/Contact';
 import NotFound from './pages/NotFound';
 
+function AppShell() {
+  const location = useLocation();
+  const isWelcomePage = location.pathname === '/';
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#F7FAF7] text-slate-800 font-sans selection:bg-emerald-200 selection:text-emerald-900">
+      {!isWelcomePage && <Navbar />}
+      <main className="flex-1">
+        <ErrorBoundary>
+          <Routes>
+            {/* Public Front Page, Auth & Legal */}
+            <Route path="/" element={<Welcome />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="/contact" element={<Contact />} />
+
+            {/* Authenticated Main App Routes */}
+            <Route
+              path="/home"
+              element={
+                <ProtectedRoute>
+                  <Landing />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/search"
+              element={
+                <ProtectedRoute>
+                  <ProductSearch />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/stores"
+              element={
+                <ProtectedRoute>
+                  <NearbyMap />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/stores/:storeId"
+              element={
+                <ProtectedRoute>
+                  <StoreDetails />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/crop-prices"
+              element={
+                <ProtectedRoute>
+                  <CropMarket />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/crop-market" element={<Navigate to="/crop-prices" replace />} />
+
+            {/* Role Protected Routes */}
+            <Route
+              path="/farmer-dashboard"
+              element={
+                <ProtectedRoute allowedRoles={['farmer', 'admin']}>
+                  <FarmerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/owner-dashboard"
+              element={
+                <ProtectedRoute allowedRoles={['store_owner', 'admin']}>
+                  <OwnerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute allowedRoles={['admin']}>
+                  <AdminDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <Profile />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* 404 Catch-All */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </ErrorBoundary>
+      </main>
+      {!isWelcomePage && <Footer />}
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <LanguageProvider>
       <AuthProvider>
         <ToastProvider>
           <BrowserRouter>
-            <div className="min-h-screen flex flex-col bg-[#F7FAF7] text-slate-800 font-sans selection:bg-emerald-200 selection:text-emerald-900">
-              <Navbar />
-              <main className="flex-1">
-                <ErrorBoundary>
-                  <Routes>
-                    {/* Public Routes */}
-                    <Route path="/" element={<Landing />} />
-                    <Route path="/login" element={<Login />} />
-                    <Route path="/register" element={<Register />} />
-                    <Route path="/search" element={<ProductSearch />} />
-                    <Route path="/stores" element={<NearbyMap />} />
-                    <Route path="/stores/:storeId" element={<StoreDetails />} />
-                    <Route path="/crop-prices" element={<CropMarket />} />
-                    <Route path="/crop-market" element={<Navigate to="/crop-prices" replace />} />
-                    <Route path="/privacy" element={<Privacy />} />
-                    <Route path="/terms" element={<Terms />} />
-                    <Route path="/contact" element={<Contact />} />
-
-                    {/* Role Protected Routes */}
-                    <Route
-                      path="/farmer-dashboard"
-                      element={
-                        <ProtectedRoute allowedRoles={['farmer', 'admin']}>
-                          <FarmerDashboard />
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    <Route
-                      path="/owner-dashboard"
-                      element={
-                        <ProtectedRoute allowedRoles={['store_owner', 'admin']}>
-                          <OwnerDashboard />
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    <Route
-                      path="/admin"
-                      element={
-                        <ProtectedRoute allowedRoles={['admin']}>
-                          <AdminDashboard />
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    <Route
-                      path="/profile"
-                      element={
-                        <ProtectedRoute>
-                          <Profile />
-                        </ProtectedRoute>
-                      }
-                    />
-
-                    {/* 404 Catch-All */}
-                    <Route path="*" element={<NotFound />} />
-                  </Routes>
-                </ErrorBoundary>
-              </main>
-              <Footer />
-            </div>
+            <AppShell />
           </BrowserRouter>
         </ToastProvider>
       </AuthProvider>

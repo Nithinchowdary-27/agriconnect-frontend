@@ -87,7 +87,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
+          <Link to={isAuthenticated ? '/home' : '/'} className="flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#1B3A2D] to-[#1F6F43] flex items-center justify-center text-white shadow-md shadow-emerald-900/10 group-hover:scale-105 transition-transform">
               <Sprout className="w-6 h-6 text-emerald-300" />
             </div>
@@ -104,7 +104,7 @@ export default function Navbar() {
 
           {/* Desktop Nav Links */}
           <nav className="hidden md:flex items-center gap-1 lg:gap-2">
-            <NavLink to="/" className={navLinkClass}>
+            <NavLink to={isAuthenticated ? '/home' : '/'} className={navLinkClass}>
               {t('nav.home')}
             </NavLink>
             <NavLink to="/search" className={navLinkClass}>
@@ -202,7 +202,7 @@ export default function Navbar() {
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-slate-200 bg-white px-4 pt-3 pb-6 space-y-2 shadow-xl animate-fade-in">
           <NavLink
-            to="/"
+            to={isAuthenticated ? '/home' : '/'}
             onClick={() => setMobileMenuOpen(false)}
             className={mobileNavLinkClass}
           >

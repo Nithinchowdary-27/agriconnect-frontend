@@ -36,13 +36,13 @@ export default function Login() {
       if (from) {
         navigate(from, { replace: true });
       } else if (user.role === 'farmer') {
-        navigate('/farmer-dashboard');
+        navigate('/home');
       } else if (user.role === 'store_owner') {
         navigate('/owner-dashboard');
       } else if (user.role === 'admin') {
         navigate('/admin');
       } else {
-        navigate('/');
+        navigate('/home');
       }
     } catch (err) {
       setError(err.message || 'Login failed. Please check credentials.');

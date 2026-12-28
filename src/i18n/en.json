@@ -84,5 +84,15 @@
     "getDirections": "Get Directions",
     "callStore": "Call Store",
     "back": "Back"
+  },
+  "welcome": {
+    "badge": "Telangana Smart Agriculture",
+    "tagline": "Compare nearby fertilizer, pesticide & seed prices, scan labels with your camera, and check live APMC mandi rates.",
+    "featScan": "Photo Label Scan",
+    "featStores": "Nearby Agro Stores",
+    "featMandi": "Live Mandi Rates",
+    "btnLogin": "Login",
+    "btnRegister": "Create Account",
+    "loading": "Opening AgriConnect..."
   }
 }
