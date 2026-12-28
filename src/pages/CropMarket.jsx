@@ -16,12 +16,19 @@ import Loader from '../components/Loader';
 import { formatCurrency, formatDate } from '../utils/formatters';
 import { useToast } from '../context/ToastContext';
 
-const CROPS = ['Paddy', 'Cotton', 'Maize', 'Chilli', 'Groundnut'];
+const DEFAULT_CROPS = ['Paddy', 'Cotton', 'Maize', 'Chilli', 'Groundnut'];
 
 export default function CropMarket() {
   const { showToast } = useToast();
 
+  const [crops, setCrops] = useState(DEFAULT_CROPS);
   const [selectedCrop, setSelectedCrop] = useState('Paddy');
+
+  useEffect(() => {
+    api.getCrops().then((list) => {
+      if (Array.isArray(list) && list.length) setCrops([...new Set([...DEFAULT_CROPS, ...list.filter(Boolean)])]);
+    }).catch(() => {});
+  }, []);
   const [data, setData] = useState({ prices: [], highestPrice: 0, lowestPrice: 0 });
   const [loading, setLoading] = useState(true);
 
@@ -83,7 +90,7 @@ export default function CropMarket() {
 
       {/* Crop Selector Tabs */}
       <div className="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-sm flex items-center gap-2 overflow-x-auto scrollbar-none">
-        {CROPS.map((crop) => (
+        {crops.map((crop) => (
           <button
             key={crop}
             onClick={() => setSelectedCrop(crop)}

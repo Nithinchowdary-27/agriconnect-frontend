@@ -39,6 +39,11 @@ export default function AdminDashboard() {
   const [newCropPrice, setNewCropPrice] = useState('');
   const [newCropVariety, setNewCropVariety] = useState('');
   const [syncingPrices, setSyncingPrices] = useState(false);
+  const DEFAULT_CROPS = ['Paddy', 'Cotton', 'Maize', 'Chilli', 'Groundnut'];
+  const CROP_LABELS = { Paddy: 'Paddy (వరి)', Cotton: 'Cotton (పత్తి)', Maize: 'Maize (మొక్కజొన్న)', Chilli: 'Chilli (మిర్చి)', Groundnut: 'Groundnut (వేరుశనగ)' };
+  const [availableCrops, setAvailableCrops] = useState(DEFAULT_CROPS);
+  const loadAvailableCrops = () => api.getCrops().then((list) => { if (Array.isArray(list) && list.length) setAvailableCrops([...new Set([...DEFAULT_CROPS, ...list.filter(Boolean)])]); }).catch(() => {});
+  useEffect(() => { loadAvailableCrops(); }, []);
 
   const fetchAdminData = async () => {
     try {
@@ -152,6 +157,7 @@ export default function AdminDashboard() {
         ? `Synced ${upserted} live prices (${unmatched} unmatched markets)`
         : `Fetched ${fetched} records, 0 matched (${unmatched} unmatched markets)`;
       showToast(msg, upserted > 0 ? 'success' : 'info');
+      loadAvailableCrops();
       fetchAdminData();
     } catch (err) {
       showToast(err.message || 'Live sync failed', 'error');
@@ -307,11 +313,9 @@ export default function AdminDashboard() {
               onChange={(e) => setSelectedCrop(e.target.value)}
               className="py-1.5 px-3 rounded-xl border border-slate-200 text-xs font-bold text-slate-800 bg-white"
             >
-              <option value="Paddy">Paddy (వరి)</option>
-              <option value="Cotton">Cotton (పత్తి)</option>
-              <option value="Maize">Maize (మొక్కజొన్న)</option>
-              <option value="Chilli">Chilli (మిర్చి)</option>
-              <option value="Groundnut">Groundnut (వేరుశనగ)</option>
+              {availableCrops.map((crop) => (
+                <option key={crop} value={crop}>{CROP_LABELS[crop] || crop}</option>
+              ))}
             </select>
 
             <button

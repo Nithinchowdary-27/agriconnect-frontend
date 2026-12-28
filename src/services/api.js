@@ -479,6 +479,11 @@ export async function getMarkets() {
   return response.data?.data?.markets || [];
 }
 
+export async function getCrops() {
+  const response = await apiClient.get('/crops');
+  return response.data?.data?.crops || [];
+}
+
 export async function getCropPrices({ crop = 'Paddy', userLat = null, userLng = null }) {
   try {
     const params = { crop };
