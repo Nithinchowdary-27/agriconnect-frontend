@@ -235,21 +235,41 @@ export async function register(userData) {
 
   if (userData.role === 'store_owner' && userData.storeName && auth.token) {
     try {
+      const cleanAddress = String(userData.address || '').trim();
+      const cleanDistrict = String(userData.district || '').trim();
+      const cleanPin = String(userData.pincode || '').replace(/\D/g, '').slice(0, 6);
+      const parsedLat = Number(userData.lat);
+      const parsedLng = Number(userData.lng);
+      const hasCoords =
+        userData.lat !== '' &&
+        userData.lat !== null &&
+        userData.lat !== undefined &&
+        userData.lng !== '' &&
+        userData.lng !== null &&
+        userData.lng !== undefined &&
+        Number.isFinite(parsedLat) &&
+        Number.isFinite(parsedLng);
+
+      if (cleanAddress.length < 5 || !cleanDistrict || cleanPin.length !== 6) {
+        throw new Error('Store address, district, and 6-digit pincode are required.');
+      }
+
+      const storePayload = {
+        name: String(userData.storeName).trim(),
+        address: cleanAddress,
+        district: cleanDistrict,
+        state: String(userData.state || 'Telangana').trim(),
+        pincode: cleanPin,
+        contact_phone: cleanPhone
+      };
+      if (hasCoords) {
+        storePayload.latitude = parsedLat;
+        storePayload.longitude = parsedLng;
+      }
+
       const storeRes = await apiClient.post(
         '/stores',
-        {
-          name: String(userData.storeName).trim(),
-          address: String(userData.address || 'Hyderabad, Telangana').trim(),
-          district: String(userData.district || 'Hyderabad').trim(),
-          state: String(userData.state || 'Telangana').trim(),
-          pincode:
-            String(userData.pincode || '500001')
-              .replace(/\D/g, '')
-              .slice(0, 6) || '500001',
-          latitude: Number(userData.lat) || 17.385,
-          longitude: Number(userData.lng) || 78.4867,
-          contact_phone: cleanPhone
-        },
+        storePayload,
         { headers: { Authorization: `Bearer ${auth.token}` } }
       );
       const createdStore = storeRes.data?.data?.store;
@@ -451,19 +471,23 @@ export async function getStoreById(storeId) {
 
 export async function updateStoreProfile(storeId, profileData) {
   const payload = {};
-  if (profileData.name !== undefined) payload.name = profileData.name;
-  if (profileData.address !== undefined) payload.address = profileData.address;
-  if (profileData.district !== undefined) payload.district = profileData.district;
-  if (profileData.state !== undefined) payload.state = profileData.state;
-  if (profileData.pincode !== undefined) payload.pincode = profileData.pincode;
+  if (profileData.name !== undefined) payload.name = String(profileData.name).trim();
+  if (profileData.address !== undefined) payload.address = String(profileData.address).trim();
+  if (profileData.district !== undefined) payload.district = String(profileData.district).trim();
+  if (profileData.state !== undefined) payload.state = String(profileData.state).trim();
+  if (profileData.pincode !== undefined) {
+    payload.pincode = String(profileData.pincode).replace(/\D/g, '').slice(0, 6);
+  }
   if (profileData.contact_phone || profileData.phone) {
     payload.contact_phone = cleanPhoneNumber(profileData.contact_phone || profileData.phone);
   }
-  if (profileData.latitude !== undefined || profileData.lat !== undefined) {
-    payload.latitude = Number(profileData.latitude ?? profileData.lat);
+  const rawLat = profileData.latitude ?? profileData.lat;
+  if (rawLat !== undefined && rawLat !== null && rawLat !== '' && Number.isFinite(Number(rawLat))) {
+    payload.latitude = Number(rawLat);
   }
-  if (profileData.longitude !== undefined || profileData.lng !== undefined) {
-    payload.longitude = Number(profileData.longitude ?? profileData.lng);
+  const rawLng = profileData.longitude ?? profileData.lng;
+  if (rawLng !== undefined && rawLng !== null && rawLng !== '' && Number.isFinite(Number(rawLng))) {
+    payload.longitude = Number(rawLng);
   }
 
   const response = await apiClient.put(`/stores/${storeId}`, payload);

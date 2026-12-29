@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { TELANGANA_DISTRICTS, parseLatLngFromInput } from '../utils/location';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
@@ -30,9 +31,21 @@ export default function Register() {
   // Store Owner specific fields
   const [storeName, setStoreName] = useState('');
   const [address, setAddress] = useState('');
-  const [lat, setLat] = useState(17.3850);
-  const [lng, setLng] = useState(78.4867);
+  const [district, setDistrict] = useState('');
+  const [pincode, setPincode] = useState('');
+  const [mapsInput, setMapsInput] = useState('');
+  const [lat, setLat] = useState('');
+  const [lng, setLng] = useState('');
   const [detectingLocation, setDetectingLocation] = useState(false);
+
+  const handleMapsInputChange = (val) => {
+    setMapsInput(val);
+    const parsed = parseLatLngFromInput(val);
+    if (parsed) {
+      setLat(String(parsed.lat));
+      setLng(String(parsed.lng));
+    }
+  };
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
@@ -50,8 +63,9 @@ export default function Register() {
     setDetectingLocation(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setLat(Math.round(pos.coords.latitude * 10000) / 10000);
-        setLng(Math.round(pos.coords.longitude * 10000) / 10000);
+        setLat(String(Math.round(pos.coords.latitude * 1000000) / 1000000));
+        setLng(String(Math.round(pos.coords.longitude * 1000000) / 1000000));
+        setMapsInput('');
         setDetectingLocation(false);
         showToast('Store coordinates detected via GPS!', 'success');
       },
@@ -77,9 +91,39 @@ export default function Register() {
       return;
     }
 
-    if (role === 'store_owner' && (!storeName.trim() || !address.trim())) {
-      setError('Please provide store name and physical address.');
-      return;
+    if (role === 'store_owner') {
+      const cleanPin = pincode.replace(/\D/g, '');
+      const latNum = Number(lat);
+      const lngNum = Number(lng);
+      if (!storeName.trim() || storeName.trim().length < 2) {
+        setError('Please provide a valid store name.');
+        return;
+      }
+      if (!address.trim() || address.trim().length < 5) {
+        setError('Please provide the full physical store address.');
+        return;
+      }
+      if (!district.trim()) {
+        setError('Please select the store district.');
+        return;
+      }
+      if (!/^[0-9]{6}$/.test(cleanPin)) {
+        setError('Please enter a valid 6-digit pincode.');
+        return;
+      }
+      if (
+        lat === '' ||
+        lng === '' ||
+        !Number.isFinite(latNum) ||
+        !Number.isFinite(lngNum) ||
+        latNum < -90 ||
+        latNum > 90 ||
+        lngNum < -180 ||
+        lngNum > 180
+      ) {
+        setError('Please enter exact Google Maps coordinates for the store (use GPS only when physically at the store).');
+        return;
+      }
     }
 
     try {
@@ -90,10 +134,13 @@ export default function Register() {
         phone,
         password,
         role,
-        storeName,
-        address,
-        lat,
-        lng
+        storeName: storeName.trim(),
+        address: address.trim(),
+        district: district.trim(),
+        state: 'Telangana',
+        pincode: pincode.replace(/\D/g, '').slice(0, 6),
+        lat: Number(lat),
+        lng: Number(lng)
       });
 
       showToast(`Account created successfully! Welcome, ${user.name}`, 'success');
@@ -245,40 +292,99 @@ export default function Register() {
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Physical Address
+                  Physical Address *
                 </label>
                 <textarea
                   required
                   rows="2"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Market Yard Road, Shamshabad, Hyderabad"
+                  placeholder="Shop No, Landmark, Village / Town"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-600 mb-1">Latitude</label>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    District *
+                  </label>
+                  <select
+                    required
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    className="w-full px-2.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                  >
+                    <option value="">-- Select District --</option>
+                    {TELANGANA_DISTRICTS.map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Pincode *
+                  </label>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    required
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="e.g. 501510"
+                    className="w-full px-2.5 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                  Paste Google Maps Coordinates or Full Link (auto-fills Lat/Lng)
+                </label>
+                <input
+                  type="text"
+                  value={mapsInput}
+                  onChange={(e) => handleMapsInputChange(e.target.value)}
+                  placeholder="e.g. 17.372420, 78.520912 or google.com/maps link"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white focus:outline-none focus:border-[#1F6F43]"
+                />
+                {mapsInput.trim() && !parseLatLngFromInput(mapsInput) && (
+                  <p className="text-[10px] text-amber-700 mt-1">
+                    Paste exact "lat, lng" or a full google.com/maps URL (right-click the shop pin on Google Maps).
+                  </p>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[10px] font-bold text-slate-600 mb-1">Latitude *</label>
                   <input
                     type="number"
-                    step="0.0001"
+                    step="any"
+                    required
                     value={lat}
-                    onChange={(e) => setLat(parseFloat(e.target.value))}
+                    onChange={(e) => setLat(e.target.value)}
+                    placeholder="e.g. 17.37242"
                     className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-600 mb-1">Longitude</label>
+                  <label className="block text-[10px] font-bold text-slate-600 mb-1">Longitude *</label>
                   <input
                     type="number"
-                    step="0.0001"
+                    step="any"
+                    required
                     value={lng}
-                    onChange={(e) => setLng(parseFloat(e.target.value))}
+                    onChange={(e) => setLng(e.target.value)}
+                    placeholder="e.g. 78.52091"
                     className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
                   />
                 </div>
               </div>
+              <p className="text-[10px] text-slate-500">
+                Use GPS button below only when you are physically at the store.
+              </p>
 
               <button
                 type="button"

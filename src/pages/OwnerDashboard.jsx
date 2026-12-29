@@ -22,6 +22,7 @@ import AddInventoryModal from '../components/AddInventoryModal';
 import Loader from '../components/Loader';
 import { formatCurrency } from '../utils/formatters';
 import { useToast } from '../context/ToastContext';
+import { TELANGANA_DISTRICTS, parseLatLngFromInput } from '../utils/location';
 
 export default function OwnerDashboard() {
   const { user } = useAuth();
@@ -48,9 +49,12 @@ export default function OwnerDashboard() {
   // Store profile editing state
   const [editingProfile, setEditingProfile] = useState(false);
   const [storeAddress, setStoreAddress] = useState('');
+  const [storeDistrict, setStoreDistrict] = useState('');
+  const [storePincode, setStorePincode] = useState('');
   const [storePhone, setStorePhone] = useState('');
-  const [storeLat, setStoreLat] = useState(17.3850);
-  const [storeLng, setStoreLng] = useState(78.4867);
+  const [storeMapsInput, setStoreMapsInput] = useState('');
+  const [storeLat, setStoreLat] = useState('');
+  const [storeLng, setStoreLng] = useState('');
 
   const fetchStoreData = async () => {
     try {
@@ -78,9 +82,11 @@ export default function OwnerDashboard() {
       setAllProducts(prodList);
 
       setStoreAddress(storeData.address || '');
+      setStoreDistrict(storeData.district || '');
+      setStorePincode(storeData.pincode || '');
       setStorePhone(storeData.phone || '');
-      setStoreLat(storeData.lat || 17.3850);
-      setStoreLng(storeData.lng || 78.4867);
+      setStoreLat(storeData.lat !== undefined && storeData.lat !== null ? String(storeData.lat) : '');
+      setStoreLng(storeData.lng !== undefined && storeData.lng !== null ? String(storeData.lng) : '');
     } catch (err) {
       console.error(err);
       showToast('Error loading store inventory', 'error');
@@ -162,16 +168,55 @@ export default function OwnerDashboard() {
     }
   };
 
+  const handleMapsInputChange = (val) => {
+    setStoreMapsInput(val);
+    const parsed = parseLatLngFromInput(val);
+    if (parsed) {
+      setStoreLat(String(parsed.lat));
+      setStoreLng(String(parsed.lng));
+    }
+  };
+
   const handleSaveProfile = async (e) => {
     e.preventDefault();
+    const cleanPin = String(storePincode || '').replace(/\D/g, '');
+    const latNum = Number(storeLat);
+    const lngNum = Number(storeLng);
+
+    if (!storeDistrict.trim()) {
+      showToast('Please select a district.', 'error');
+      return;
+    }
+    if (!/^[0-9]{6}$/.test(cleanPin)) {
+      showToast('Please enter a valid 6-digit pincode.', 'error');
+      return;
+    }
+    if (
+      storeLat === '' ||
+      storeLng === '' ||
+      !Number.isFinite(latNum) ||
+      !Number.isFinite(lngNum) ||
+      latNum < -90 ||
+      latNum > 90 ||
+      lngNum < -180 ||
+      lngNum > 180
+    ) {
+      showToast('Please enter valid latitude and longitude for your store.', 'error');
+      return;
+    }
+
     try {
       await api.updateStoreProfile(storeId, {
-        address: storeAddress,
+        address: storeAddress.trim(),
+        district: storeDistrict.trim(),
+        state: 'Telangana',
+        pincode: cleanPin,
         phone: storePhone,
-        lat: Number(storeLat),
-        lng: Number(storeLng)
+        lat: latNum,
+        lng: lngNum
       });
       showToast('Store profile details updated successfully', 'success');
+      setStoreMapsInput('');
       setEditingProfile(false);
       fetchStoreData();
     } catch (err) {
@@ -186,8 +231,9 @@ export default function OwnerDashboard() {
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setStoreLat(Math.round(pos.coords.latitude * 10000) / 10000);
-        setStoreLng(Math.round(pos.coords.longitude * 10000) / 10000);
+        setStoreLat(String(Math.round(pos.coords.latitude * 1000000) / 1000000));
+        setStoreLng(String(Math.round(pos.coords.longitude * 1000000) / 1000000));
+        setStoreMapsInput('');
         showToast('Coordinates updated to device GPS', 'success');
       },
       () => showToast('Could not fetch GPS coordinates', 'error')
@@ -300,31 +346,81 @@ export default function OwnerDashboard() {
               </div>
             </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  District *
+                </label>
+                <select
+                  required
+                  value={storeDistrict}
+                  onChange={(e) => setStoreDistrict(e.target.value)}
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-xs font-medium focus:outline-none focus:border-[#1F6F43]"
+                >
+                  <option value="">-- Select District --</option>
+                  {TELANGANA_DISTRICTS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-slate-700 mb-1">
+                  Pincode *
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  required
+                  maxLength={6}
+                  value={storePincode}
+                  onChange={(e) => setStorePincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="e.g. 501510"
+                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:border-[#1F6F43]"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Paste Google Maps Coordinates or Full Link (auto-fills Lat/Lng)
+              </label>
+              <input
+                type="text"
+                value={storeMapsInput}
+                onChange={(e) => handleMapsInputChange(e.target.value)}
+                placeholder="e.g. 17.372420, 78.520912 or google.com/maps link"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#1F6F43]"
+              />
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Map Latitude
+                  Map Latitude *
                 </label>
                 <input
                   type="number"
-                  step="0.0001"
+                  step="any"
                   required
                   value={storeLat}
-                  onChange={(e) => setStoreLat(parseFloat(e.target.value))}
+                  onChange={(e) => setStoreLat(e.target.value)}
+                  placeholder="e.g. 17.37242"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Map Longitude
+                  Map Longitude *
                 </label>
                 <input
                   type="number"
-                  step="0.0001"
+                  step="any"
                   required
                   value={storeLng}
-                  onChange={(e) => setStoreLng(parseFloat(e.target.value))}
+                  onChange={(e) => setStoreLng(e.target.value)}
+                  placeholder="e.g. 78.52091"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
                 />
               </div>
@@ -344,7 +440,10 @@ export default function OwnerDashboard() {
             <div className="flex justify-end gap-2 pt-3 border-t border-slate-100">
               <button
                 type="button"
-                onClick={() => setEditingProfile(false)}
+                onClick={() => {
+                  setStoreMapsInput('');
+                  setEditingProfile(false);
+                }}
                 className="px-4 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
               >
                 Cancel
