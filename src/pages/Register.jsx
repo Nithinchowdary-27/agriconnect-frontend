@@ -134,11 +134,11 @@ export default function Register() {
 
     if (role === 'machine_owner') {
       if (!address.trim()) {
-        setError('దయచేసి మీ గ్రామం / ఊరు పేరు రాయండి (Please enter your village or town).');
+        setError('Please enter your village or town.');
         return;
       }
       if (!district.trim()) {
-        setError('దయచేసి జిల్లా ఎంచుకోండి (Please select your district).');
+        setError('Please select your district.');
         return;
       }
     }
@@ -307,26 +307,26 @@ export default function Register() {
             <div className="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200 space-y-3">
               <div className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
                 <Tractor className="w-4 h-4 text-[#1F6F43]" />
-                <span>మీ ఊరు వివరాలు (Machine Owner Details)</span>
+                <span>Machine Owner Details</span>
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  గ్రామం / ఊరు (Village / Town) *
+                  Village / Town *
                 </label>
                 <input
                   type="text"
                   required
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="ఉదా: ఇబ్రహీంపట్నం / Ibrahimpatnam"
+                  placeholder="e.g. Ibrahimpatnam"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800 bg-white"
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  జిల్లా (District) *
+                  District *
                 </label>
                 <select
                   required
@@ -342,7 +342,7 @@ export default function Register() {
                   }}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800 bg-white"
                 >
-                  <option value="">జిల్లా ఎంచుకోండి (Select District)</option>
+                  <option value="">Select District</option>
                   {TELANGANA_DISTRICTS.map((d) => (
                     <option key={d} value={d}>{d}</option>
                   ))}
@@ -351,13 +351,13 @@ export default function Register() {
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  షాప్ / బండి పేరు — ఐచ్ఛికం (Optional)
+                  Business / Machine Name (Optional)
                 </label>
                 <input
                   type="text"
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="ఉదా: శ్రీ లక్ష్మి హార్వెస్టర్స్"
+                  placeholder="e.g. Sri Lakshmi Harvesters"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800 bg-white"
                 />
               </div>
@@ -369,11 +369,11 @@ export default function Register() {
                 className="w-full py-2.5 rounded-xl bg-white border border-emerald-300 text-[#1F6F43] text-xs font-bold hover:bg-emerald-100/60 flex items-center justify-center gap-1.5 disabled:opacity-60"
               >
                 <Navigation className="w-4 h-4" />
-                {detectingLocation ? 'లొకేషన్ వెతుకుతున్నాము...' : 'నా లొకేషన్ తీసుకో (Use My GPS - Optional)'}
+                {detectingLocation ? 'Detecting location...' : 'Use My GPS (Optional)'}
               </button>
 
               <p className="text-[11px] text-slate-600">
-                Pincode / మ్యాప్ లింక్ అవసరం లేదు — జిల్లా బట్టి ఆటోమేటిక్‌గా సెట్ అవుతుంది. తర్వాత ఫోటో & ధర యాడ్ చేస్తే సరిపోతుంది.
+                No pincode or map link needed — it is auto-filled from your district. Add your photo and rate after signup.
               </p>
             </div>
           )}

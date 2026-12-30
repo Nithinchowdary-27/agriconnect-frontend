@@ -42,24 +42,24 @@ import {
 const ACTIVE_STATUSES = new Set(['pending', 'accepted', 'on_the_way', 'work_started']);
 
 const MACHINE_CHOICES = [
-  { value: 'paddy_harvester', emoji: '🌾', te: 'వరి కోత మిషన్', en: 'Paddy Harvester', crops: ['Paddy'] },
-  { value: 'tractor', emoji: '🚜', te: 'ట్రాక్టర్', en: 'Tractor', crops: ['Paddy', 'Cotton', 'Maize'] },
-  { value: 'rotavator', emoji: '⚙️', te: 'రోటవేటర్', en: 'Rotavator', crops: ['Paddy', 'Cotton', 'Maize'] },
-  { value: 'combine_harvester', emoji: '🌽', te: 'కంబైన్ హార్వెస్టర్', en: 'Combine Harvester', crops: ['Paddy', 'Maize'] },
-  { value: 'ploughing_machine', emoji: '🛠️', te: 'దున్నే మిషన్', en: 'Ploughing Machine', crops: ['Paddy', 'Cotton', 'Chilli'] },
-  { value: 'seeder', emoji: '🌱', te: 'నాటు / విత్తన మిషన్', en: 'Seeder / Planter', crops: ['Paddy', 'Cotton', 'Maize'] }
+  { value: 'paddy_harvester', emoji: '🌾', label: 'Paddy Harvester', crops: ['Paddy'] },
+  { value: 'tractor', emoji: '🚜', label: 'Tractor', crops: ['Paddy', 'Cotton', 'Maize'] },
+  { value: 'rotavator', emoji: '⚙️', label: 'Rotavator', crops: ['Paddy', 'Cotton', 'Maize'] },
+  { value: 'combine_harvester', emoji: '🌽', label: 'Combine Harvester', crops: ['Paddy', 'Maize'] },
+  { value: 'ploughing_machine', emoji: '🛠️', label: 'Ploughing Machine', crops: ['Paddy', 'Cotton', 'Chilli'] },
+  { value: 'seeder', emoji: '🌱', label: 'Seeder / Planter', crops: ['Paddy', 'Cotton', 'Maize'] }
 ];
 
 const RATE_CHOICES = [
-  { value: 'per_acre', te: 'ఎకరానికి', en: 'Per Acre' },
-  { value: 'per_hour', te: 'గంటకు', en: 'Per Hour' },
-  { value: 'per_day', te: 'రోజుకు', en: 'Per Day' }
+  { value: 'per_acre', label: 'Per Acre' },
+  { value: 'per_hour', label: 'Per Hour' },
+  { value: 'per_day', label: 'Per Day' }
 ];
 
 const CANCEL_REASONS = [
-  { value: 'Machine repair / breakdown', label: 'యంత్రం రిపేర్ (Breakdown)' },
-  { value: 'Heavy rain / wet field', label: 'వర్షం పడుతోంది (Rain)' },
-  { value: 'Already busy on another farm', label: 'వేరే పనిలో ఉన్నాను (Busy)' }
+  { value: 'Machine repair / breakdown', label: 'Machine repair / breakdown' },
+  { value: 'Heavy rain / wet field', label: 'Heavy rain / wet field' },
+  { value: 'Already busy on another farm', label: 'Already busy on another farm' }
 ];
 
 function cleanPhone(raw) {
@@ -73,8 +73,7 @@ function getChoiceMeta(category) {
     MACHINE_CHOICES.find((c) => c.value === category) || {
       value: category,
       emoji: '🚜',
-      te: CATEGORY_LABELS[category] || 'యంత్రం',
-      en: CATEGORY_LABELS[category] || 'Machine',
+      label: CATEGORY_LABELS[category] || 'Machine',
       crops: ['Paddy']
     }
   );
@@ -88,9 +87,9 @@ function detectRate(machine) {
 }
 
 function getRateDisplay(machine) {
-  if (machine.price_per_acre != null) return `${formatInr(machine.price_per_acre)} / ఎకరం (Acre)`;
-  if (machine.price_per_hour != null) return `${formatInr(machine.price_per_hour)} / గంట (Hour)`;
-  if (machine.price_per_day != null) return `${formatInr(machine.price_per_day)} / రోజు (Day)`;
+  if (machine.price_per_acre != null) return `${formatInr(machine.price_per_acre)} / Acre`;
+  if (machine.price_per_hour != null) return `${formatInr(machine.price_per_hour)} / Hour`;
+  if (machine.price_per_day != null) return `${formatInr(machine.price_per_day)} / Day`;
   return 'Rate not set';
 }
 
@@ -105,7 +104,7 @@ export default function MachineOwnerDashboard() {
   const [machines, setMachines] = useState([]);
   const [bookings, setBookings] = useState([]);
 
-  // Simple profile form (used only if profile missing or owner taps Edit)
+  // Simple profile form (used if profile missing or owner taps Edit Location / Phone)
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileForm, setProfileForm] = useState({
     business_name: '',
@@ -186,7 +185,7 @@ export default function MachineOwnerDashboard() {
         setBookingFilter('pending');
       }
     } catch (err) {
-      showToast(err?.response?.data?.message || err?.message || 'లోడ్ అవ్వలేదు (Load failed)', 'error');
+      showToast(err?.response?.data?.message || err?.message || 'Failed to load dashboard', 'error');
     } finally {
       setLoading(false);
     }
@@ -209,7 +208,7 @@ export default function MachineOwnerDashboard() {
 
   const handleUseGps = () => {
     if (!navigator.geolocation) {
-      showToast('ఈ ఫోన్ లో GPS సపోర్ట్ లేదు', 'error');
+      showToast('GPS is not supported on this device', 'error');
       return;
     }
     setDetectingGps(true);
@@ -221,11 +220,11 @@ export default function MachineOwnerDashboard() {
           longitude: String(Math.round(pos.coords.longitude * 1000000) / 1000000)
         }));
         setDetectingGps(false);
-        showToast('మీ లొకేషన్ సేవ్ అయింది! (GPS Ready)', 'success');
+        showToast('Location saved (GPS Ready)', 'success');
       },
       () => {
         setDetectingGps(false);
-        showToast('GPS దొరకలేదు — జిల్లా సెలెక్ట్ చేస్తే సరిపోతుంది', 'info');
+        showToast('Could not detect GPS — selecting your district is enough', 'info');
       },
       { timeout: 8000 }
     );
@@ -238,15 +237,15 @@ export default function MachineOwnerDashboard() {
     const phoneClean = cleanPhone(profileForm.contact_phone);
 
     if (!district) {
-      showToast('దయచేసి జిల్లా ఎంచుకోండి (Select District)', 'error');
+      showToast('Please select your district', 'error');
       return;
     }
     if (!village) {
-      showToast('దయచేసి మీ గ్రామం / ఊరు పేరు రాయండి', 'error');
+      showToast('Please enter your village or town', 'error');
       return;
     }
     if (!/^\+?[0-9]{10,15}$/.test(phoneClean)) {
-      showToast('సరైన 10 నంబర్ల ఫోన్ నంబర్ రాయండి', 'error');
+      showToast('Please enter a valid 10-digit phone number', 'error');
       return;
     }
 
@@ -281,13 +280,13 @@ export default function MachineOwnerDashboard() {
       setProfile(saved);
       hydrateProfile(saved);
       setShowProfileModal(false);
-      showToast('సేవ్ అయింది! (Saved)', 'success');
+      showToast('Saved successfully', 'success');
       if (!profile) {
         setActiveTab('machines');
         await loadWorkspace();
       }
     } catch (err) {
-      showToast(err?.response?.data?.message || err?.message || 'సేవ్ కాలేదు (Failed)', 'error');
+      showToast(err?.response?.data?.message || err?.message || 'Save failed', 'error');
     } finally {
       setSavingProfile(false);
     }
@@ -335,7 +334,7 @@ export default function MachineOwnerDashboard() {
     e.preventDefault();
     const rateNum = Number(machineForm.rateAmount);
     if (!Number.isFinite(rateNum) || rateNum <= 0) {
-      showToast('దయచేసి ధర (₹ Rate) రాయండి', 'error');
+      showToast('Please enter a rental rate', 'error');
       return;
     }
 
@@ -343,7 +342,7 @@ export default function MachineOwnerDashboard() {
     const autoTitle =
       machineForm.title.trim().length >= 3
         ? machineForm.title.trim()
-        : `${meta.en} (${meta.te})`;
+        : meta.label;
 
     const payload = {
       category: machineForm.category,
@@ -365,16 +364,16 @@ export default function MachineOwnerDashboard() {
     try {
       if (editingMachineId) {
         await machineryApi.updateOwnerMachine(editingMachineId, payload);
-        showToast('యంత్రం వివరాలు మారాయి! (Updated)', 'success');
+        showToast('Machine updated successfully', 'success');
       } else {
         await machineryApi.createOwnerMachine(payload);
-        showToast('యంత్రం యాడ్ అయింది! ఇప్పుడు ఫోటో పెట్టండి.', 'success');
+        showToast('Machine added! Now upload a photo.', 'success');
       }
       setShowMachineModal(false);
       await loadWorkspace();
       setActiveTab('machines');
     } catch (err) {
-      showToast(err?.response?.data?.message || err?.message || 'సేవ్ కాలేదు (Failed)', 'error');
+      showToast(err?.response?.data?.message || err?.message || 'Save failed', 'error');
     } finally {
       setSavingMachine(false);
     }
@@ -388,25 +387,25 @@ export default function MachineOwnerDashboard() {
         prev.map((x) => (x.machine_id === m.machine_id ? { ...x, is_active: next } : x))
       );
       showToast(
-        next ? 'ఖాళీగా ఉంది — ON (Available)' : 'బిజీగా ఉంది — OFF (Hidden)',
+        next ? 'Available — ON (Visible to farmers)' : 'Busy — OFF (Hidden from farmers)',
         'info'
       );
     } catch (err) {
-      showToast(err?.response?.data?.message || err?.message || 'మార్చలేకపోయాము', 'error');
+      showToast(err?.response?.data?.message || err?.message || 'Could not update status', 'error');
     }
   };
 
   const handleDeleteMachine = async (m) => {
-    if (!window.confirm(`"${m.title}" ను తీసేయాలా? (Delete?)`)) return;
+    if (!window.confirm(`Delete "${m.title}"?`)) return;
     try {
       await machineryApi.deleteOwnerMachine(m.machine_id);
-      showToast('తీసేసాము (Deleted)', 'info');
+      showToast('Machine deleted', 'info');
       await loadWorkspace();
     } catch (err) {
       showToast(
         err?.response?.data?.message ||
           err?.message ||
-          'పాత బుకింగ్స్ ఉన్నాయి — ON/OFF బటన్ వాడి ఆఫ్ చేయండి.',
+          'This machine has existing bookings — use the ON/OFF button to turn it off.',
         'error'
       );
     }
@@ -420,11 +419,11 @@ export default function MachineOwnerDashboard() {
     try {
       const isPrimary = !(machine.images && machine.images.length > 0);
       await machineryApi.uploadMachinePhoto(machine.machine_id, file, isPrimary);
-      showToast('ఫోటో యాడ్ అయింది! (Photo uploaded)', 'success');
+      showToast('Photo uploaded', 'success');
       const mList = await machineryApi.getOwnerMachines();
       setMachines(mList);
     } catch (err) {
-      showToast(err?.response?.data?.message || err?.message || 'ఫోటో అప్‌లోడ్ కాలేదు', 'error');
+      showToast(err?.response?.data?.message || err?.message || 'Photo upload failed', 'error');
     } finally {
       setUploadingPhotoId(null);
     }
@@ -440,9 +439,9 @@ export default function MachineOwnerDashboard() {
             : m
         )
       );
-      showToast('ఫోటో తీసేసాము', 'info');
+      showToast('Photo removed', 'info');
     } catch (err) {
-      showToast(err?.response?.data?.message || err?.message || 'తీసేయలేకపోయాము', 'error');
+      showToast(err?.response?.data?.message || err?.message || 'Could not remove photo', 'error');
     }
   };
 
@@ -453,28 +452,28 @@ export default function MachineOwnerDashboard() {
       await machineryApi.updateOwnerBookingStatus(bookingId, { status, note });
       showToast(
         status === 'accepted'
-          ? 'ఒప్పుకున్నారు! (Accepted)'
+          ? 'Booking accepted'
           : status === 'on_the_way'
-          ? 'బయలుదేరారని అప్‌డేట్ అయింది!'
+          ? 'Marked as On the Way'
           : status === 'work_started'
-          ? 'పని మొదలైంది!'
+          ? 'Work started'
           : status === 'completed'
-          ? 'పని అయిపోయింది! (Completed)'
-          : 'అప్‌డేట్ అయింది!',
+          ? 'Work completed'
+          : 'Booking updated',
         'success'
       );
       setCancelTarget(null);
       const bList = await machineryApi.getOwnerBookings();
       setBookings(bList);
     } catch (err) {
-      showToast(err?.response?.data?.message || err?.message || 'అప్‌డేట్ కాలేదు', 'error');
+      showToast(err?.response?.data?.message || err?.message || 'Update failed', 'error');
     } finally {
       setUpdatingBookingId(null);
     }
   };
 
   const handleRejectBooking = (b) => {
-    if (!window.confirm(`ఈ బుకింగ్ (${b.booking_code}) వద్దు అని తిప్పి పంపాలా?`)) return;
+    if (!window.confirm(`Reject booking ${b.booking_code}?`)) return;
     applyBookingStatus(b.booking_id, 'rejected', 'Not available for this slot');
   };
 
@@ -494,7 +493,7 @@ export default function MachineOwnerDashboard() {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 text-slate-600">
         <Loader2 className="w-9 h-9 animate-spin text-[#1F6F43]" />
-        <span className="text-sm font-bold">లోడ్ అవుతోంది... (Loading...)</span>
+        <span className="text-sm font-bold">Loading dashboard...</span>
       </div>
     );
   }
@@ -511,27 +510,27 @@ export default function MachineOwnerDashboard() {
             <div className="w-14 h-14 rounded-2xl bg-emerald-100 text-[#1F6F43] flex items-center justify-center mx-auto">
               <Tractor className="w-8 h-8" />
             </div>
-            <h1 className="text-xl font-black text-[#1B3A2D]">మీ ఊరు వివరాలు చెప్పండి</h1>
-            <p className="text-xs text-slate-500">Quick 1-minute setup (తర్వాత వెంటనే యంత్రం యాడ్ చేయొచ్చు)</p>
+            <h1 className="text-xl font-black text-[#1B3A2D]">Enter Your Village Details</h1>
+            <p className="text-xs text-slate-500">Quick 1-minute setup — then add your machine right away</p>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              గ్రామం / ఊరు (Village / Town) *
+              Village / Town *
             </label>
             <input
               type="text"
               required
               value={profileForm.village}
               onChange={(e) => setProfileForm((p) => ({ ...p, village: e.target.value }))}
-              placeholder="ఉదా: ఇబ్రహీంపట్నం"
+              placeholder="e.g. Ibrahimpatnam"
               className="w-full px-4 py-3 rounded-xl border border-slate-300 text-base"
             />
           </div>
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              జిల్లా (District) *
+              District *
             </label>
             <select
               required
@@ -539,7 +538,7 @@ export default function MachineOwnerDashboard() {
               onChange={(e) => handleDistrictSelect(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-base"
             >
-              <option value="">జిల్లా ఎంచుకోండి (Select)</option>
+              <option value="">Select District</option>
               {TELANGANA_DISTRICTS.map((d) => (
                 <option key={d} value={d}>{d}</option>
               ))}
@@ -548,7 +547,7 @@ export default function MachineOwnerDashboard() {
 
           <div>
             <label className="block text-xs font-bold text-slate-700 mb-1">
-              ఫోన్ నంబర్ (Mobile) *
+              Mobile Number *
             </label>
             <input
               type="tel"
@@ -568,7 +567,7 @@ export default function MachineOwnerDashboard() {
             className="w-full py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-[#1F6F43] text-sm font-bold flex items-center justify-center gap-2"
           >
             <Navigation className="w-4 h-4" />
-            {detectingGps ? 'వెతుకుతున్నాము...' : 'నా లొకేషన్ తీసుకో (GPS - ఐచ్ఛికం)'}
+            {detectingGps ? 'Detecting location...' : 'Use My GPS (Optional)'}
           </button>
 
           <button
@@ -576,7 +575,7 @@ export default function MachineOwnerDashboard() {
             disabled={savingProfile}
             className="w-full py-3.5 rounded-xl bg-[#1F6F43] hover:bg-[#1B3A2D] text-white text-base font-black disabled:opacity-60"
           >
-            {savingProfile ? 'సేవ్ అవుతోంది...' : 'సేవ్ చేసి మొదలుపెట్టండి (Save)'}
+            {savingProfile ? 'Saving...' : 'Save & Continue'}
           </button>
         </form>
       </div>
@@ -590,7 +589,7 @@ export default function MachineOwnerDashboard() {
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-200">
             <Tractor className="w-4 h-4 text-amber-300" />
-            <span>యంత్రం యజమాని (Machine Owner)</span>
+            <span>Machine Owner</span>
             {profile.approval_status === 'approved' && (
               <span className="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full bg-white text-[#1F6F43] text-[10px] font-black ml-1">
                 <BadgeCheck className="w-3 h-3" /> Verified
@@ -598,7 +597,7 @@ export default function MachineOwnerDashboard() {
             )}
           </div>
           <h1 className="text-xl sm:text-2xl font-black">
-            నమస్తే, {user?.name || profile.business_name}!
+            Welcome, {user?.name || profile.business_name}!
           </h1>
           <p className="text-xs sm:text-sm text-emerald-100/90 flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5" />
@@ -615,7 +614,7 @@ export default function MachineOwnerDashboard() {
           className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold text-white"
         >
           <Settings className="w-4 h-4" />
-          ఊరు / ఫోన్ మార్చు
+          Edit Location / Phone
         </button>
       </div>
 
@@ -625,13 +624,13 @@ export default function MachineOwnerDashboard() {
           <ShieldAlert className="w-6 h-6 shrink-0 text-amber-600 mt-0.5" />
           <div className="space-y-0.5">
             <div className="text-sm font-black">
-              మీ అకౌంట్ చెక్ చేస్తున్నాము (Account Under Review)
+              Account Under Review
             </div>
             <p className="text-xs leading-relaxed">
-              ఇప్పుడు కింద <strong>"నా యంత్రాలు"</strong> లో మీ మిషన్ & ఫోటో యాడ్ చేయండి. అడ్మిన్ OK చేసిన తర్వాత రైతులకు కనిపిస్తుంది.
+              You can add your machine and photo now under <strong>"My Machines"</strong>. It will be visible to farmers after Admin approval.
               {profile.rejection_reason && (
                 <span className="block mt-1 text-red-700 font-bold">
-                  కారణం: {profile.rejection_reason}
+                  Reason: {profile.rejection_reason}
                 </span>
               )}
             </p>
@@ -639,7 +638,7 @@ export default function MachineOwnerDashboard() {
         </div>
       )}
 
-      {/* 2 HUGE Primary Tabs */}
+      {/* 2 Large Primary Tabs */}
       <div className="grid grid-cols-2 gap-3">
         <button
           type="button"
@@ -650,7 +649,7 @@ export default function MachineOwnerDashboard() {
               : 'bg-white text-slate-700 border-slate-200'
           }`}
         >
-          <span>📞 బుకింగ్స్</span>
+          <span>📞 Bookings</span>
           {pendingBookings.length > 0 && (
             <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#1B3A2D] text-xs font-black">
               {pendingBookings.length}
@@ -666,7 +665,7 @@ export default function MachineOwnerDashboard() {
               : 'bg-white text-slate-700 border-slate-200'
           }`}
         >
-          <span>🚜 నా యంత్రాలు ({machines.length})</span>
+          <span>🚜 My Machines ({machines.length})</span>
         </button>
       </div>
 
@@ -675,9 +674,9 @@ export default function MachineOwnerDashboard() {
         <div className="space-y-4">
           <div className="grid grid-cols-3 gap-2">
             {[
-              { id: 'pending', label: `కొత్తవి (${pendingBookings.length})` },
-              { id: 'active', label: `ఉన్నవి (${activeBookings.length})` },
-              { id: 'history', label: `అయిపోయినవి (${historyBookings.length})` }
+              { id: 'pending', label: `New (${pendingBookings.length})` },
+              { id: 'active', label: `Active (${activeBookings.length})` },
+              { id: 'history', label: `History (${historyBookings.length})` }
             ].map((f) => (
               <button
                 key={f.id}
@@ -698,7 +697,7 @@ export default function MachineOwnerDashboard() {
             <div className="bg-white rounded-3xl border border-slate-200 p-10 text-center space-y-2">
               <div className="text-3xl">📭</div>
               <div className="text-base font-black text-[#1B3A2D]">
-                ఇక్కడ బుకింగ్స్ ఏమీ లేవు
+                No bookings here
               </div>
               <p className="text-xs text-slate-500">
                 No {bookingFilter} bookings right now.
@@ -722,7 +721,7 @@ export default function MachineOwnerDashboard() {
                           {meta.label}
                         </span>
                         <h3 className="text-lg font-black text-[#1B3A2D]">
-                          {b.farmer?.name || 'రైతు (Farmer)'}
+                          {b.farmer?.name || 'Farmer'}
                         </h3>
                         <p className="text-sm font-bold text-slate-700">
                           {b.machine?.title || CATEGORY_LABELS[b.machine?.category] || 'Machine'}
@@ -731,11 +730,11 @@ export default function MachineOwnerDashboard() {
                           📅 <strong>{formatIstDateTime(b.booking_start)}</strong>
                         </p>
                         <p className="text-sm text-slate-600">
-                          🌾 {b.crop_type}{b.acres ? ` • ${b.acres} ఎకరాలు (Acres)` : ''}
+                          🌾 {b.crop_type}{b.acres ? ` • ${b.acres} Acres` : ''}
                         </p>
                       </div>
                       <div className="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-2 text-right">
-                        <div className="text-[11px] font-bold text-slate-500">మొత్తం (Total)</div>
+                        <div className="text-[11px] font-bold text-slate-500">Total</div>
                         <div className="text-2xl font-black text-[#1F6F43]">
                           {formatInr(b.estimated_total)}
                         </div>
@@ -751,12 +750,12 @@ export default function MachineOwnerDashboard() {
                             className="py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-900 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
                           >
                             <Phone className="w-4 h-4 text-[#1F6F43]" />
-                            ఫోన్
+                            Call
                           </a>
                           <a
                             href={buildWhatsAppUrl(
                               farmerPhone,
-                              `నమస్కారం, మీ బుకింగ్ ${b.booking_code} గురించి మాట్లాడుతున్నాము.`
+                              `Hello, calling regarding your booking ${b.booking_code} on AgriConnect.`
                             )}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -776,11 +775,11 @@ export default function MachineOwnerDashboard() {
                         className="py-3 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5"
                       >
                         <MapPin className="w-4 h-4" />
-                        పొలం మ్యాప్
+                        Field Map
                       </a>
                     </div>
 
-                    {/* BIG Action Buttons */}
+                    {/* Action Buttons */}
                     {b.status === 'pending' && (
                       <div className="grid grid-cols-2 gap-3 pt-1">
                         <button
@@ -790,7 +789,7 @@ export default function MachineOwnerDashboard() {
                           className="py-3.5 rounded-2xl bg-[#1F6F43] hover:bg-[#1B3A2D] text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-60"
                         >
                           <CheckCircle2 className="w-5 h-5" />
-                          ఒప్పుకోండి (OK)
+                          Accept
                         </button>
                         <button
                           type="button"
@@ -799,7 +798,7 @@ export default function MachineOwnerDashboard() {
                           className="py-3.5 rounded-2xl bg-red-50 border-2 border-red-200 text-red-700 font-black text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-60"
                         >
                           <XCircle className="w-5 h-5" />
-                          వద్దు (No)
+                          Reject
                         </button>
                       </div>
                     )}
@@ -813,7 +812,7 @@ export default function MachineOwnerDashboard() {
                           className="col-span-2 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-60"
                         >
                           <Truck className="w-5 h-5" />
-                          బయలుదేరాను (On the Way)
+                          Mark On the Way
                         </button>
                         <button
                           type="button"
@@ -825,7 +824,7 @@ export default function MachineOwnerDashboard() {
                           className="py-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1"
                         >
                           <Ban className="w-4 h-4" />
-                          రద్దు
+                          Cancel
                         </button>
                       </div>
                     )}
@@ -839,7 +838,7 @@ export default function MachineOwnerDashboard() {
                           className="col-span-2 py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-sm sm:text-base flex items-center justify-center gap-2 disabled:opacity-60"
                         >
                           <Wrench className="w-5 h-5" />
-                          పని మొదలైంది (Start)
+                          Start Work
                         </button>
                         <button
                           type="button"
@@ -851,7 +850,7 @@ export default function MachineOwnerDashboard() {
                           className="py-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 font-bold text-xs sm:text-sm flex items-center justify-center gap-1"
                         >
                           <Ban className="w-4 h-4" />
-                          రద్దు
+                          Cancel
                         </button>
                       </div>
                     )}
@@ -864,7 +863,7 @@ export default function MachineOwnerDashboard() {
                         className="w-full py-3.5 rounded-2xl bg-green-700 hover:bg-green-800 text-white font-black text-base flex items-center justify-center gap-2 disabled:opacity-60"
                       >
                         <CheckCircle2 className="w-5 h-5" />
-                        పని అయిపోయింది (Done)
+                        Mark Completed
                       </button>
                     )}
                   </div>
@@ -884,17 +883,17 @@ export default function MachineOwnerDashboard() {
             className="w-full py-4 rounded-2xl bg-[#1F6F43] hover:bg-[#1B3A2D] text-white font-black text-base shadow-md flex items-center justify-center gap-2"
           >
             <Plus className="w-5 h-5" />
-            కొత్త యంత్రం యాడ్ చేయండి (Add Machine)
+            Add Machine
           </button>
 
           {machines.length === 0 ? (
             <div className="bg-white rounded-3xl border-2 border-dashed border-emerald-200 p-10 text-center space-y-2">
               <div className="text-4xl">🚜</div>
               <h3 className="text-base font-black text-[#1B3A2D]">
-                ఇంకా యంత్రాలు ఏమీ యాడ్ చేయలేదు
+                No machines added yet
               </h3>
               <p className="text-xs text-slate-500">
-                పైన గ్రీన్ బటన్ నొక్కి మీ హార్వెస్టర్ లేదా ట్రాక్టర్ ధర & ఫోటో పెట్టండి.
+                Click the green button above to add your harvester or tractor rate and photo.
               </p>
             </div>
           ) : (
@@ -922,7 +921,7 @@ export default function MachineOwnerDashboard() {
                           ) : (
                             <Camera className="w-4 h-4 text-[#1F6F43]" />
                           )}
-                          ఫోటో పెట్టండి ({imgs.length}/5)
+                          Upload Photo ({imgs.length}/5)
                           <input
                             type="file"
                             accept="image/jpeg,image/png,image/webp"
@@ -963,7 +962,7 @@ export default function MachineOwnerDashboard() {
                         </div>
                       )}
 
-                      {/* HUGE ON / OFF Availability Switch */}
+                      {/* ON / OFF Availability Switch */}
                       <button
                         type="button"
                         onClick={() => handleToggleAvailable(m)}
@@ -975,8 +974,8 @@ export default function MachineOwnerDashboard() {
                       >
                         <Power className="w-5 h-5" />
                         {m.is_active
-                          ? 'ఖాళీగా ఉంది — ON (Available)'
-                          : 'బిజీగా ఉంది — OFF (Busy)'}
+                          ? 'Available — ON'
+                          : 'Busy — OFF'}
                       </button>
 
                       <div className="grid grid-cols-2 gap-2 pt-1 mt-auto">
@@ -986,7 +985,7 @@ export default function MachineOwnerDashboard() {
                           className="py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5"
                         >
                           <Edit3 className="w-4 h-4" />
-                          ధర మార్చు (Edit)
+                          Edit Rate
                         </button>
                         <button
                           type="button"
@@ -994,7 +993,7 @@ export default function MachineOwnerDashboard() {
                           className="py-2.5 rounded-xl border border-red-200 bg-red-50 text-xs font-bold text-red-700 flex items-center justify-center gap-1.5"
                         >
                           <Trash2 className="w-4 h-4" />
-                          తీసేయి (Delete)
+                          Delete
                         </button>
                       </div>
                     </div>
@@ -1015,17 +1014,17 @@ export default function MachineOwnerDashboard() {
           >
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-black text-[#1B3A2D]">
-                {editingMachineId ? 'ధర / వివరాలు మార్చండి' : 'మీ యంత్రం వివరాలు'}
+                {editingMachineId ? 'Edit Machine Details' : 'Add Your Machine'}
               </h3>
               <button type="button" onClick={() => setShowMachineModal(false)} className="p-1">
                 <X className="w-6 h-6 text-slate-500" />
               </button>
             </div>
 
-            {/* 1. Tap Machine Icon */}
+            {/* 1. Select Machine */}
             <div>
               <label className="block text-xs font-black text-slate-700 mb-2">
-                1. ఏ యంత్రం? (Tap Machine)
+                1. Select Machine Type
               </label>
               <div className="grid grid-cols-2 gap-2">
                 {MACHINE_CHOICES.map((c) => {
@@ -1042,10 +1041,7 @@ export default function MachineOwnerDashboard() {
                       }`}
                     >
                       <span className="text-2xl shrink-0">{c.emoji}</span>
-                      <div className="leading-tight">
-                        <div className="text-xs font-black">{c.te}</div>
-                        <div className="text-[10px] text-slate-500">{c.en}</div>
-                      </div>
+                      <div className="text-xs font-black leading-tight">{c.label}</div>
                     </button>
                   );
                 })}
@@ -1055,7 +1051,7 @@ export default function MachineOwnerDashboard() {
             {/* 2. Rate Type + Amount */}
             <div className="space-y-3">
               <label className="block text-xs font-black text-slate-700">
-                2. అద్దె ఎంత? (Rate in ₹)
+                2. Rental Rate (INR)
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {RATE_CHOICES.map((r) => (
@@ -1063,14 +1059,13 @@ export default function MachineOwnerDashboard() {
                     key={r.value}
                     type="button"
                     onClick={() => setMachineForm((p) => ({ ...p, rateUnit: r.value }))}
-                    className={`py-2.5 px-1 rounded-xl border-2 text-center leading-tight ${
+                    className={`py-2.5 px-1 rounded-xl border-2 text-center text-xs font-black ${
                       machineForm.rateUnit === r.value
                         ? 'bg-[#1F6F43] text-white border-[#1F6F43]'
                         : 'bg-white text-slate-700 border-slate-200'
                     }`}
                   >
-                    <div className="text-xs font-black">{r.te}</div>
-                    <div className="text-[10px] opacity-85">{r.en}</div>
+                    {r.label}
                   </button>
                 ))}
               </div>
@@ -1085,7 +1080,7 @@ export default function MachineOwnerDashboard() {
                   min="1"
                   value={machineForm.rateAmount}
                   onChange={(e) => setMachineForm((p) => ({ ...p, rateAmount: e.target.value }))}
-                  placeholder="ఉదా: 2400"
+                  placeholder="e.g. 2400"
                   className="w-full pl-10 pr-4 py-3.5 rounded-2xl border-2 border-slate-300 focus:border-[#1F6F43] focus:outline-none text-2xl font-black text-[#1B3A2D]"
                 />
               </div>
@@ -1098,7 +1093,7 @@ export default function MachineOwnerDashboard() {
                 onClick={() => setShowMoreOptions((v) => !v)}
                 className="w-full py-2 flex items-center justify-between text-xs font-bold text-slate-500 hover:text-slate-800"
               >
-                <span>మరిన్ని వివరాలు — ఐచ్ఛికం (More Options)</span>
+                <span>More Options (Optional)</span>
                 {showMoreOptions ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
               </button>
 
@@ -1106,19 +1101,19 @@ export default function MachineOwnerDashboard() {
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   <div className="col-span-2">
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      యంత్రం పేరు (Custom Name)
+                      Custom Machine Name
                     </label>
                     <input
                       type="text"
                       value={machineForm.title}
                       onChange={(e) => setMachineForm((p) => ({ ...p, title: e.target.value }))}
-                      placeholder="ఉదా: Kubota DC-68G"
+                      placeholder="e.g. Kubota DC-68G"
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm"
                     />
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      రవాణా ఖర్చు ₹ (Shifting)
+                      Shifting Charge (₹)
                     </label>
                     <input
                       type="number"
@@ -1130,7 +1125,7 @@ export default function MachineOwnerDashboard() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      కనీస ఎకరాలు (Min Acres)
+                      Min Acres
                     </label>
                     <input
                       type="number"
@@ -1143,21 +1138,21 @@ export default function MachineOwnerDashboard() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      పొలం రకం (Soil)
+                      Field / Soil Type
                     </label>
                     <select
                       value={machineForm.soil_type}
                       onChange={(e) => setMachineForm((p) => ({ ...p, soil_type: e.target.value }))}
                       className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm"
                     >
-                      <option value="both">రెండు (Wet & Dry)</option>
-                      <option value="wet">బురద (Wet / Chain)</option>
-                      <option value="dry">పొడి (Dry / Tyre)</option>
+                      <option value="both">Both (Wet & Dry)</option>
+                      <option value="wet">Wet (Chain)</option>
+                      <option value="dry">Dry (Tyre)</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                      ముందస్తు రోజులు (Advance)
+                      Advance Days
                     </label>
                     <input
                       type="number"
@@ -1177,7 +1172,7 @@ export default function MachineOwnerDashboard() {
               disabled={savingMachine}
               className="w-full py-4 rounded-2xl bg-[#1F6F43] hover:bg-[#1B3A2D] text-white font-black text-base disabled:opacity-60"
             >
-              {savingMachine ? 'సేవ్ అవుతోంది...' : '✅ సేవ్ చేయండి (Save Machine)'}
+              {savingMachine ? 'Saving...' : 'Save Machine'}
             </button>
           </form>
         </div>
@@ -1191,13 +1186,13 @@ export default function MachineOwnerDashboard() {
             className="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-black text-[#1B3A2D]">ఊరు / ఫోన్ మార్చుకోండి</h3>
+              <h3 className="text-lg font-black text-[#1B3A2D]">Edit Location / Phone</h3>
               <button type="button" onClick={() => setShowProfileModal(false)}>
                 <X className="w-5 h-5 text-slate-500" />
               </button>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">గ్రామం / ఊరు (Village) *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Village / Town *</label>
               <input
                 type="text"
                 required
@@ -1207,21 +1202,21 @@ export default function MachineOwnerDashboard() {
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">జిల్లా (District) *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">District *</label>
               <select
                 required
                 value={profileForm.district}
                 onChange={(e) => handleDistrictSelect(e.target.value)}
                 className="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm"
               >
-                <option value="">జిల్లా ఎంచుకోండి</option>
+                <option value="">Select District</option>
                 {TELANGANA_DISTRICTS.map((d) => (
                   <option key={d} value={d}>{d}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">ఫోన్ నంబర్ (Mobile) *</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Mobile Number *</label>
               <input
                 type="tel"
                 required
@@ -1237,14 +1232,14 @@ export default function MachineOwnerDashboard() {
               className="w-full py-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-[#1F6F43] text-xs font-bold flex items-center justify-center gap-1.5"
             >
               <Navigation className="w-4 h-4" />
-              {detectingGps ? 'వెతుకుతున్నాము...' : 'నా లొకేషన్ తీసుకో (GPS - ఐచ్ఛికం)'}
+              {detectingGps ? 'Detecting location...' : 'Use My GPS (Optional)'}
             </button>
             <button
               type="submit"
               disabled={savingProfile}
               className="w-full py-3 rounded-xl bg-[#1F6F43] text-white font-black text-sm disabled:opacity-60"
             >
-              {savingProfile ? 'సేవ్ అవుతోంది...' : 'సేవ్ చేయండి (Save)'}
+              {savingProfile ? 'Saving...' : 'Save Changes'}
             </button>
           </form>
         </div>
@@ -1255,7 +1250,7 @@ export default function MachineOwnerDashboard() {
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-black text-[#1B3A2D]">ఎందుకు రద్దు చేస్తున్నారు?</h3>
+              <h3 className="text-base font-black text-[#1B3A2D]">Reason for Cancellation</h3>
               <button type="button" onClick={() => setCancelTarget(null)}>
                 <X className="w-5 h-5 text-slate-500" />
               </button>
@@ -1282,7 +1277,7 @@ export default function MachineOwnerDashboard() {
               onClick={() => applyBookingStatus(cancelTarget.booking_id, 'cancelled', selectedCancelReason)}
               className="w-full py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-black text-sm disabled:opacity-60"
             >
-              రద్దు చేయండి (Confirm Cancel)
+              Confirm Cancel
             </button>
           </div>
         </div>

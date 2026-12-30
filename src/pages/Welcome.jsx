@@ -92,7 +92,7 @@ export default function Welcome() {
             className="w-full py-3 px-6 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-100 border border-amber-300/40 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2"
           >
             <Tractor className="w-4 h-4 text-amber-300" />
-            <span>Register Harvester / Tractor (యంత్రం యాడ్ చేయండి)</span>
+            <span>Register Harvester / Tractor</span>
           </Link>
         </div>
       </div>
