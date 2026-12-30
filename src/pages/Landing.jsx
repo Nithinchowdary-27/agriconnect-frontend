@@ -341,10 +341,10 @@ export default function Landing() {
                 Register My Machines
               </Link>
               <Link
-                to="/machine-owner"
+                to="/login"
                 className="flex-1 sm:flex-none px-6 py-3 bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm font-bold rounded-xl text-center transition-all"
               >
-                Owner Portal Login
+                Sign In
               </Link>
             </div>
           </div>

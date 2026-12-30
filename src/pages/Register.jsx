@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { TELANGANA_DISTRICTS, parseLatLngFromInput } from '../utils/location';
+import { getTelanganaDistrictDefault } from '../utils/telanganaDistrictDefaults';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
@@ -132,41 +133,12 @@ export default function Register() {
     }
 
     if (role === 'machine_owner') {
-      const cleanPin = pincode.replace(/\D/g, '');
-      const latNum = Number(lat);
-      const lngNum = Number(lng);
-      const radiusNum = Number(serviceRadiusKm);
-      if (!businessName.trim() || businessName.trim().length < 2) {
-        setError('Please enter your machinery business / operator name.');
-        return;
-      }
-      if (!address.trim() || address.trim().length < 5) {
-        setError('Please provide your village / base parking address.');
+      if (!address.trim()) {
+        setError('దయచేసి మీ గ్రామం / ఊరు పేరు రాయండి (Please enter your village or town).');
         return;
       }
       if (!district.trim()) {
-        setError('Please select your base district.');
-        return;
-      }
-      if (!/^[0-9]{6}$/.test(cleanPin)) {
-        setError('Please enter a valid 6-digit pincode.');
-        return;
-      }
-      if (!Number.isFinite(radiusNum) || radiusNum < 5 || radiusNum > 200) {
-        setError('Service radius must be between 5 km and 200 km.');
-        return;
-      }
-      if (
-        lat === '' ||
-        lng === '' ||
-        !Number.isFinite(latNum) ||
-        !Number.isFinite(lngNum) ||
-        latNum < -90 ||
-        latNum > 90 ||
-        lngNum < -180 ||
-        lngNum > 180
-      ) {
-        setError('Please set your base GPS location or paste Google Maps coordinates.');
+        setError('దయచేసి జిల్లా ఎంచుకోండి (Please select your district).');
         return;
       }
     }
@@ -180,10 +152,10 @@ export default function Register() {
         password,
         role,
         storeName: storeName.trim(),
-        businessName: businessName.trim(),
+        businessName: businessName.trim() || `${name.trim()} Machinery`,
         serviceRadiusKm: Number(serviceRadiusKm) || 30,
         emergencyPhone: emergencyPhone.trim() || null,
-        address: address.trim(),
+        address: role === 'machine_owner' && address.trim().length < 5 ? `${address.trim()}, ${district.trim()}` : address.trim(),
         district: district.trim(),
         state: 'Telangana',
         pincode: pincode.replace(/\D/g, '').slice(0, 6),
@@ -335,132 +307,73 @@ export default function Register() {
             <div className="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200 space-y-3">
               <div className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
                 <Tractor className="w-4 h-4 text-[#1F6F43]" />
-                <span>Machine Owner / CHC Profile</span>
+                <span>మీ ఊరు వివరాలు (Machine Owner Details)</span>
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Business / Operator Name *
+                  గ్రామం / ఊరు (Village / Town) *
                 </label>
                 <input
                   type="text"
                   required
-                  value={businessName}
-                  onChange={(e) => setBusinessName(e.target.value)}
-                  placeholder="e.g. Sri Laxmi Paddy Harvesters"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
-                />
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                  Base Address / Village *
-                </label>
-                <textarea
-                  required
-                  rows="2"
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  placeholder="Landmark, Village / Mandal"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                  placeholder="ఉదా: ఇబ్రహీంపట్నం / Ibrahimpatnam"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800 bg-white"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    District *
-                  </label>
-                  <select
-                    required
-                    value={district}
-                    onChange={(e) => setDistrict(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
-                  >
-                    <option value="">Select District</option>
-                    {TELANGANA_DISTRICTS.map((d) => (
-                      <option key={d} value={d}>{d}</option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Pincode *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    maxLength={6}
-                    value={pincode}
-                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="501510"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
-                  />
-                </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  జిల్లా (District) *
+                </label>
+                <select
+                  required
+                  value={district}
+                  onChange={(e) => {
+                    const selected = e.target.value;
+                    const def = getTelanganaDistrictDefault(selected);
+                    setDistrict(selected);
+                    setPincode(def.pincode);
+                    setLat(String(def.lat));
+                    setLng(String(def.lng));
+                    setServiceRadiusKm('30');
+                  }}
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800 bg-white"
+                >
+                  <option value="">జిల్లా ఎంచుకోండి (Select District)</option>
+                  {TELANGANA_DISTRICTS.map((d) => (
+                    <option key={d} value={d}>{d}</option>
+                  ))}
+                </select>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Service Radius (km) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    min={5}
-                    max={200}
-                    value={serviceRadiusKm}
-                    onChange={(e) => setServiceRadiusKm(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
-                    Emergency Phone (Optional)
-                  </label>
-                  <input
-                    type="tel"
-                    value={emergencyPhone}
-                    onChange={(e) => setEmergencyPhone(e.target.value)}
-                    placeholder="Alternate mobile"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-[#1F6F43]" />
-                    Base GPS Coordinates *
-                  </label>
-                  <button
-                    type="button"
-                    onClick={handleDetectCoordinates}
-                    disabled={detectingLocation}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1F6F43] text-white text-[10px] font-bold hover:bg-[#1B3A2D] disabled:opacity-60"
-                  >
-                    <Navigation className="w-3 h-3" />
-                    {detectingLocation ? 'Detecting...' : 'Use GPS'}
-                  </button>
-                </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  షాప్ / బండి పేరు — ఐచ్ఛికం (Optional)
+                </label>
                 <input
                   type="text"
-                  value={mapsInput}
-                  onChange={(e) => handleMapsInputChange(e.target.value)}
-                  placeholder="Paste Google Maps link or lat, lng (e.g. 17.1856, 78.6478)"
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="ఉదా: శ్రీ లక్ష్మి హార్వెస్టర్స్"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800 bg-white"
                 />
-                {lat && lng && (
-                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Set: {lat}, {lng}</span>
-                  </div>
-                )}
               </div>
 
+              <button
+                type="button"
+                onClick={handleDetectCoordinates}
+                disabled={detectingLocation}
+                className="w-full py-2.5 rounded-xl bg-white border border-emerald-300 text-[#1F6F43] text-xs font-bold hover:bg-emerald-100/60 flex items-center justify-center gap-1.5 disabled:opacity-60"
+              >
+                <Navigation className="w-4 h-4" />
+                {detectingLocation ? 'లొకేషన్ వెతుకుతున్నాము...' : 'నా లొకేషన్ తీసుకో (Use My GPS - Optional)'}
+              </button>
+
               <p className="text-[11px] text-slate-600">
-                After signup, you can add machines, photos, and upload ID/RC proof from your dashboard. Admin verification makes your listings visible to farmers.
+                Pincode / మ్యాప్ లింక్ అవసరం లేదు — జిల్లా బట్టి ఆటోమేటిక్‌గా సెట్ అవుతుంది. తర్వాత ఫోటో & ధర యాడ్ చేస్తే సరిపోతుంది.
               </p>
             </div>
           )}

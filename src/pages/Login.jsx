@@ -109,21 +109,6 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Dedicated Machine Owner Portal Link */}
-        <Link
-          to="/machine-owner"
-          className="flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-amber-50/70 border border-amber-200 hover:bg-amber-100/70 transition-colors"
-        >
-          <div className="flex items-center gap-2.5">
-            <Tractor className="w-5 h-5 text-amber-700 shrink-0" />
-            <div className="text-left">
-              <div className="text-xs font-extrabold text-[#1B3A2D]">Machine Owner Portal</div>
-              <div className="text-[11px] text-slate-600">Harvesters, tractors & rental dashboard</div>
-            </div>
-          </div>
-          <span className="text-[11px] font-bold text-[#1F6F43] whitespace-nowrap">Open →</span>
-        </Link>
-
         {/* Error message */}
         {error && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">

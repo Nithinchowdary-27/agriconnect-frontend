@@ -57,8 +57,8 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <Link to="/machine-owner" className="hover:text-emerald-400 transition-colors">
-                  Machine Owner Portal / Login
+                <Link to="/login" className="hover:text-emerald-400 transition-colors">
+                  Machine Owner Login / Registration
                 </Link>
               </li>
             </ul>

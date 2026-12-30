@@ -30,7 +30,6 @@ import MachinerySearch from './pages/MachinerySearch';
 import MachineDetails from './pages/MachineDetails';
 import FarmerBookings from './pages/FarmerBookings';
 import MachineOwnerDashboard from './pages/MachineOwnerDashboard';
-import MachineOwnerPortal from './pages/MachineOwnerPortal';
 import NotFound from './pages/NotFound';
 
 function AppShell() {
@@ -95,7 +94,7 @@ function AppShell() {
             <Route path="/crop-market" element={<Navigate to="/crop-prices" replace />} />
             <Route path="/machinery" element={<MachinerySearch />} />
             <Route path="/machinery/:machineId" element={<MachineDetails />} />
-            <Route path="/machine-owner" element={<MachineOwnerPortal />} />
+            <Route path="/machine-owner" element={<Navigate to="/login" replace />} />
             <Route
               path="/machine-dashboard"
               element={<Navigate to="/machine-owner/dashboard" replace />}
