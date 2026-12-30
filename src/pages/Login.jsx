@@ -84,25 +84,32 @@ export default function Login() {
             <UserCheck className="w-4 h-4 text-[#1F6F43]" />
             <span>Click to fill Demo Seed Accounts:</span>
           </div>
-          <div className="grid grid-cols-3 gap-1.5 pt-1">
+          <div className="grid grid-cols-2 gap-2 pt-1">
             <button
               type="button"
               onClick={() => fillDemoAccount('lakshmi.farmer@agriconnect.com', 'Password@123')}
-              className="px-2 py-1.5 rounded-lg bg-white border border-emerald-300 text-[#1F6F43] font-bold text-[11px] hover:bg-emerald-100 transition-colors shadow-2xs"
+              className="px-2.5 py-2 rounded-lg bg-white border border-emerald-300 text-[#1F6F43] font-bold text-xs hover:bg-emerald-100 transition-colors shadow-2xs"
             >
               Farmer
             </button>
             <button
               type="button"
               onClick={() => fillDemoAccount('ramesh.store@agriconnect.com', 'Password@123')}
-              className="px-2 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-800 font-bold text-[11px] hover:bg-amber-100 transition-colors shadow-2xs"
+              className="px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-amber-800 font-bold text-xs hover:bg-amber-100 transition-colors shadow-2xs"
             >
               Store Owner
             </button>
             <button
               type="button"
+              onClick={() => fillDemoAccount('suresh.machine@agriconnect.com', 'Password@123')}
+              className="px-2.5 py-2 rounded-lg bg-white border border-teal-300 text-teal-800 font-bold text-xs hover:bg-teal-100 transition-colors shadow-2xs"
+            >
+              Machine Owner
+            </button>
+            <button
+              type="button"
               onClick={() => fillDemoAccount('admin@agriconnect.com', 'Admin@123')}
-              className="px-2 py-1.5 rounded-lg bg-white border border-indigo-300 text-indigo-800 font-bold text-[11px] hover:bg-indigo-100 transition-colors shadow-2xs"
+              className="px-2.5 py-2 rounded-lg bg-white border border-indigo-300 text-indigo-800 font-bold text-xs hover:bg-indigo-100 transition-colors shadow-2xs"
             >
               Admin
             </button>
@@ -126,6 +133,8 @@ export default function Login() {
               <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="email"
+                name="email"
+                autoComplete="email"
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
