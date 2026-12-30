@@ -14,7 +14,8 @@ import {
   PhoneCall, 
   CheckCircle2, 
   BarChart3,
-  BadgeIndianRupee
+  BadgeIndianRupee,
+  Tractor
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import * as api from '../services/api';
@@ -184,6 +185,13 @@ export default function Landing() {
               <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
               <span>Telangana APMC Mandi Prices</span>
             </Link>
+            <Link
+              to="/machinery"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-50 text-[#1B3A2D] font-semibold text-xs border border-emerald-200 hover:border-[#1F6F43] shadow-sm transition-all"
+            >
+              <Tractor className="w-3.5 h-3.5 text-[#1F6F43]" />
+              <span>Book Farm Machinery</span>
+            </Link>
           </div>
 
           {/* Quick Metrics Bar */}
@@ -291,27 +299,54 @@ export default function Landing() {
 
       {/* CTA Box */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-3xl border border-slate-200 p-8 sm:p-10 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-[#1F6F43]">Join The Network</span>
-            <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Are you an Agricultural Store Owner?</h3>
-            <p className="text-slate-600 text-sm mt-1 max-w-xl">
-              Register your fertilizer, seed or machinery shop to reach thousands of farmers around your district. Update daily inventory and prices effortlessly.
-            </p>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#1F6F43]">Store Owner Portal</span>
+              <h3 className="text-2xl font-extrabold text-slate-900 mt-1">Are you an Agricultural Store Owner?</h3>
+              <p className="text-slate-600 text-sm mt-2 leading-relaxed">
+                Register your fertilizer, seed, or pesticide shop to reach farmers across your district. Update daily stock and prices effortlessly.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/register?role=store_owner"
+                className="flex-1 sm:flex-none px-6 py-3 bg-[#1F6F43] hover:bg-[#1B3A2D] text-white text-sm font-bold rounded-xl shadow-md text-center transition-all"
+              >
+                Register My Store
+              </Link>
+              <Link
+                to="/login"
+                className="flex-1 sm:flex-none px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold rounded-xl text-center transition-all"
+              >
+                Store Sign In
+              </Link>
+            </div>
           </div>
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-            <Link
-              to="/register?role=store_owner"
-              className="w-full sm:w-auto px-6 py-3.5 bg-[#1F6F43] hover:bg-[#1B3A2D] text-white text-sm font-bold rounded-xl shadow-md text-center transition-all"
-            >
-              Register My Store
-            </Link>
-            <Link
-              to="/login"
-              className="w-full sm:w-auto px-6 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold rounded-xl text-center transition-all"
-            >
-              Sign In
-            </Link>
+          <div className="bg-gradient-to-br from-[#1B3A2D] to-[#1F6F43] rounded-3xl border border-emerald-800 shadow-md p-6 sm:p-8 text-white flex flex-col justify-between gap-6">
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-300">
+                <Tractor className="w-3.5 h-3.5" /> Machine Owner Portal
+              </span>
+              <h3 className="text-2xl font-extrabold text-white mt-1">Own a Harvester, Tractor or Rotavator?</h3>
+              <p className="text-emerald-100/90 text-sm mt-2 leading-relaxed">
+                List your machinery with per-acre, hourly, or daily rates. Receive advance farmer bookings with exact field GPS pins and manage availability.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link
+                to="/register?role=machine_owner"
+                className="flex-1 sm:flex-none px-6 py-3 bg-white hover:bg-emerald-50 text-[#1B3A2D] text-sm font-extrabold rounded-xl shadow-md text-center transition-all"
+              >
+                Register My Machines
+              </Link>
+              <Link
+                to="/machine-owner"
+                className="flex-1 sm:flex-none px-6 py-3 bg-white/15 hover:bg-white/25 text-white border border-white/30 text-sm font-bold rounded-xl text-center transition-all"
+              >
+                Owner Portal Login
+              </Link>
+            </div>
           </div>
         </div>
       </section>

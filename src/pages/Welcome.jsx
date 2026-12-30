@@ -1,6 +1,8 @@
 import React from 'react';
 import { Link, Navigate } from 'react-router-dom';
-import { Camera, LogIn, MapPin, Sprout, TrendingUp, UserPlus } from 'lucide-react';
+import { Camera, LogIn, MapPin, Sprout, TrendingUp, UserPlus,
+  Tractor
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import Loader from '../components/Loader';
@@ -16,6 +18,9 @@ export default function Welcome() {
   if (isAuthenticated && user) {
     if (user.role === 'store_owner') {
       return <Navigate to="/owner-dashboard" replace />;
+    }
+    if (user.role === 'machine_owner') {
+      return <Navigate to="/machine-owner/dashboard" replace />;
     }
     if (user.role === 'admin') {
       return <Navigate to="/admin" replace />;
@@ -59,6 +64,10 @@ export default function Welcome() {
             <TrendingUp className="w-3.5 h-3.5 text-sky-200" />
             {t('welcome.featMandi')}
           </span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/10 border border-white/15">
+            <Tractor className="w-3.5 h-3.5 text-amber-300" />
+            Farm Machinery
+          </span>
         </div>
 
         <div className="w-full space-y-3 pt-2">
@@ -76,6 +85,14 @@ export default function Welcome() {
           >
             <UserPlus className="w-4 h-4" />
             <span>{t('welcome.btnRegister')}</span>
+          </Link>
+
+          <Link
+            to="/machine-owner"
+            className="w-full py-3 px-6 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 text-amber-100 border border-amber-300/40 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2"
+          >
+            <Tractor className="w-4 h-4 text-amber-300" />
+            <span>Machine Owner Portal (Harvesters & Tractors)</span>
           </Link>
         </div>
       </div>
