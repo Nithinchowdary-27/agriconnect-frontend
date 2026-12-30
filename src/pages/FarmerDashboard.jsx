@@ -12,7 +12,8 @@ import {
   AlertCircle,
   Tag,
   ShieldCheck,
-  CheckCircle2
+  CheckCircle2,
+  Tractor
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import * as api from '../services/api';
@@ -95,7 +96,7 @@ export default function FarmerDashboard() {
       {/* Quick Action Tiles */}
       <div>
         <h2 className="text-lg font-bold text-slate-900 mb-4">Quick Farmer Actions</h2>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <Link
             to="/search"
             className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition-all flex items-center justify-between group"
@@ -142,6 +143,22 @@ export default function FarmerDashboard() {
               </div>
             </div>
             <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-sky-600 group-hover:translate-x-1 transition-all" />
+          </Link>
+
+          <Link
+            to="/machinery"
+            className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition-all flex items-center justify-between group"
+          >
+            <div className="flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-emerald-100 text-[#1F6F43] flex items-center justify-center font-bold text-xl group-hover:scale-105 transition-transform">
+                <Tractor className="w-6 h-6" />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-800 text-sm">Book Farm Machinery</h3>
+                <p className="text-xs text-slate-500 mt-0.5">Harvesters, tractors & more</p>
+              </div>
+            </div>
+            <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-[#1F6F43] group-hover:translate-x-1 transition-all" />
           </Link>
         </div>
       </div>

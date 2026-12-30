@@ -39,6 +39,8 @@ export default function Login() {
         navigate('/home');
       } else if (user.role === 'store_owner') {
         navigate('/owner-dashboard');
+      } else if (user.role === 'machine_owner') {
+        navigate('/machine-owner/dashboard');
       } else if (user.role === 'admin') {
         navigate('/admin');
       } else {

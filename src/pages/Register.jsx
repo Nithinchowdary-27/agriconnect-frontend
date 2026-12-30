@@ -11,7 +11,8 @@ import {
   Store, 
   MapPin, 
   Navigation, 
-  CheckCircle2 
+  CheckCircle2,
+  Tractor
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -19,7 +20,8 @@ import { TELANGANA_DISTRICTS, parseLatLngFromInput } from '../utils/location';
 
 export default function Register() {
   const [searchParams] = useSearchParams();
-  const initialRole = searchParams.get('role') === 'store_owner' ? 'store_owner' : 'farmer';
+  const roleParam = searchParams.get('role');
+  const initialRole = ['store_owner', 'machine_owner'].includes(roleParam) ? roleParam : 'farmer';
 
   const [role, setRole] = useState(initialRole);
   const [name, setName] = useState('');
@@ -28,8 +30,11 @@ export default function Register() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  // Store Owner specific fields
+  // Store Owner / Machine Owner specific fields
   const [storeName, setStoreName] = useState('');
+  const [businessName, setBusinessName] = useState('');
+  const [serviceRadiusKm, setServiceRadiusKm] = useState('30');
+  const [emergencyPhone, setEmergencyPhone] = useState('');
   const [address, setAddress] = useState('');
   const [district, setDistrict] = useState('');
   const [pincode, setPincode] = useState('');
@@ -126,6 +131,46 @@ export default function Register() {
       }
     }
 
+    if (role === 'machine_owner') {
+      const cleanPin = pincode.replace(/\D/g, '');
+      const latNum = Number(lat);
+      const lngNum = Number(lng);
+      const radiusNum = Number(serviceRadiusKm);
+      if (!businessName.trim() || businessName.trim().length < 2) {
+        setError('Please enter your machinery business / operator name.');
+        return;
+      }
+      if (!address.trim() || address.trim().length < 5) {
+        setError('Please provide your village / base parking address.');
+        return;
+      }
+      if (!district.trim()) {
+        setError('Please select your base district.');
+        return;
+      }
+      if (!/^[0-9]{6}$/.test(cleanPin)) {
+        setError('Please enter a valid 6-digit pincode.');
+        return;
+      }
+      if (!Number.isFinite(radiusNum) || radiusNum < 5 || radiusNum > 200) {
+        setError('Service radius must be between 5 km and 200 km.');
+        return;
+      }
+      if (
+        lat === '' ||
+        lng === '' ||
+        !Number.isFinite(latNum) ||
+        !Number.isFinite(lngNum) ||
+        latNum < -90 ||
+        latNum > 90 ||
+        lngNum < -180 ||
+        lngNum > 180
+      ) {
+        setError('Please set your base GPS location or paste Google Maps coordinates.');
+        return;
+      }
+    }
+
     try {
       setSubmitting(true);
       const user = await register({
@@ -135,6 +180,9 @@ export default function Register() {
         password,
         role,
         storeName: storeName.trim(),
+        businessName: businessName.trim(),
+        serviceRadiusKm: Number(serviceRadiusKm) || 30,
+        emergencyPhone: emergencyPhone.trim() || null,
         address: address.trim(),
         district: district.trim(),
         state: 'Telangana',
@@ -147,6 +195,8 @@ export default function Register() {
 
       if (user.role === 'store_owner') {
         navigate('/owner-dashboard');
+      } else if (user.role === 'machine_owner') {
+        navigate('/machine-owner/dashboard');
       } else {
         navigate('/home');
       }
@@ -178,7 +228,7 @@ export default function Register() {
           <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
             Select Account Role
           </label>
-          <div className="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+          <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1.5 rounded-2xl">
             <button
               type="button"
               onClick={() => setRole('farmer')}
@@ -200,8 +250,20 @@ export default function Register() {
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              <Store className="w-4 h-4" />
-              <span>Store Owner (డీలర్)</span>
+              <Store className="w-4 h-4 shrink-0" />
+              <span className="truncate">Store</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setRole('machine_owner')}
+              className={`py-2.5 px-1 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-1 ${
+                role === 'machine_owner'
+                  ? 'bg-white text-[#1F6F43] shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Tractor className="w-4 h-4 shrink-0" />
+              <span className="truncate">Machine</span>
             </button>
           </div>
         </div>
@@ -269,6 +331,140 @@ export default function Register() {
           </div>
 
           {/* Store Owner specific fields */}
+          {role === 'machine_owner' && (
+            <div className="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200 space-y-3">
+              <div className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+                <Tractor className="w-4 h-4 text-[#1F6F43]" />
+                <span>Machine Owner / CHC Profile</span>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Business / Operator Name *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={businessName}
+                  onChange={(e) => setBusinessName(e.target.value)}
+                  placeholder="e.g. Sri Laxmi Paddy Harvesters"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                />
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                  Base Address / Village *
+                </label>
+                <textarea
+                  required
+                  rows="2"
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
+                  placeholder="Landmark, Village / Mandal"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    District *
+                  </label>
+                  <select
+                    required
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                  >
+                    <option value="">Select District</option>
+                    {TELANGANA_DISTRICTS.map((d) => (
+                      <option key={d} value={d}>{d}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Pincode *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    maxLength={6}
+                    value={pincode}
+                    onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                    placeholder="501510"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Service Radius (km) *
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={5}
+                    max={200}
+                    value={serviceRadiusKm}
+                    onChange={(e) => setServiceRadiusKm(e.target.value)}
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wider mb-1">
+                    Emergency Phone (Optional)
+                  </label>
+                  <input
+                    type="tel"
+                    value={emergencyPhone}
+                    onChange={(e) => setEmergencyPhone(e.target.value)}
+                    placeholder="Alternate mobile"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wider flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#1F6F43]" />
+                    Base GPS Coordinates *
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleDetectCoordinates}
+                    disabled={detectingLocation}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#1F6F43] text-white text-[10px] font-bold hover:bg-[#1B3A2D] disabled:opacity-60"
+                  >
+                    <Navigation className="w-3 h-3" />
+                    {detectingLocation ? 'Detecting...' : 'Use GPS'}
+                  </button>
+                </div>
+                <input
+                  type="text"
+                  value={mapsInput}
+                  onChange={(e) => handleMapsInputChange(e.target.value)}
+                  placeholder="Paste Google Maps link or lat, lng (e.g. 17.1856, 78.6478)"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-xs text-slate-800 bg-white"
+                />
+                {lat && lng && (
+                  <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-800">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Set: {lat}, {lng}</span>
+                  </div>
+                )}
+              </div>
+
+              <p className="text-[11px] text-slate-600">
+                After signup, you can add machines, photos, and upload ID/RC proof from your dashboard. Admin verification makes your listings visible to farmers.
+              </p>
+            </div>
+          )}
+
           {role === 'store_owner' && (
             <div className="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200 space-y-3">
               <div className="text-xs font-bold text-emerald-900 flex items-center gap-1.5">

@@ -26,6 +26,10 @@ import Profile from './pages/Profile';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import Contact from './pages/Contact';
+import MachinerySearch from './pages/MachinerySearch';
+import MachineDetails from './pages/MachineDetails';
+import FarmerBookings from './pages/FarmerBookings';
+import MachineOwnerDashboard from './pages/MachineOwnerDashboard';
 import NotFound from './pages/NotFound';
 
 function AppShell() {
@@ -88,6 +92,24 @@ function AppShell() {
               }
             />
             <Route path="/crop-market" element={<Navigate to="/crop-prices" replace />} />
+            <Route path="/machinery" element={<MachinerySearch />} />
+            <Route path="/machinery/:machineId" element={<MachineDetails />} />
+            <Route
+              path="/my-bookings"
+              element={
+                <ProtectedRoute allowedRoles={['farmer', 'admin']}>
+                  <FarmerBookings />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/machine-owner/dashboard"
+              element={
+                <ProtectedRoute allowedRoles={['machine_owner']}>
+                  <MachineOwnerDashboard />
+                </ProtectedRoute>
+              }
+            />
 
             {/* Role Protected Routes */}
             <Route

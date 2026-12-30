@@ -6,7 +6,7 @@ const API_BASE_URL = (
   import.meta.env.VITE_API_URL || 'https://agriconnect-backend-1syp.vercel.app/api'
 ).replace(/\/+$/, '');
 
-const apiClient = axios.create({
+export const apiClient = axios.create({
   baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json'
@@ -227,7 +227,7 @@ export async function register(userData) {
     email: cleanEmail,
     phone: cleanPhone,
     password: userData.password,
-    role: userData.role === 'store_owner' ? 'store_owner' : 'farmer'
+    role: ['store_owner', 'machine_owner'].includes(userData.role) ? userData.role : 'farmer'
   });
 
   // Backend register returns { user } only, so auto-login to obtain JWT tokens
@@ -278,6 +278,59 @@ export async function register(userData) {
       }
     } catch (storeErr) {
       console.warn('Account created, but initial store submission failed:', storeErr.message);
+    }
+  }
+
+  if (userData.role === 'machine_owner' && userData.businessName && auth.token) {
+    try {
+      const cleanAddress = String(userData.address || '').trim();
+      const cleanDistrict = String(userData.district || '').trim();
+      const cleanPin = String(userData.pincode || '').replace(/\D/g, '').slice(0, 6);
+      const parsedLat = Number(userData.lat);
+      const parsedLng = Number(userData.lng);
+      const parsedRadius = Number(userData.serviceRadiusKm || 30);
+      const rawEmergency = userData.emergencyPhone ? cleanPhoneNumber(userData.emergencyPhone) : '';
+      const validEmergency = /^\+?[0-9]{10,15}$/.test(rawEmergency) ? rawEmergency : null;
+
+      if (
+        cleanAddress.length < 5 ||
+        !cleanDistrict ||
+        cleanPin.length !== 6 ||
+        !Number.isFinite(parsedLat) ||
+        !Number.isFinite(parsedLng)
+      ) {
+        throw new Error('Business address, district, 6-digit pincode, and GPS coordinates are required.');
+      }
+
+      const profileRes = await apiClient.post(
+        '/owner/machinery-profile',
+        {
+          business_name: String(userData.businessName).trim(),
+          address: cleanAddress,
+          district: cleanDistrict,
+          state: String(userData.state || 'Telangana').trim(),
+          pincode: cleanPin,
+          latitude: parsedLat,
+          longitude: parsedLng,
+          service_radius_km: Number.isFinite(parsedRadius)
+            ? Math.min(200, Math.max(5, Math.round(parsedRadius)))
+            : 30,
+          service_areas:
+            Array.isArray(userData.serviceAreas) && userData.serviceAreas.length > 0
+              ? userData.serviceAreas
+              : [cleanDistrict],
+          contact_phone: cleanPhone,
+          emergency_phone: validEmergency
+        },
+        { headers: { Authorization: `Bearer ${auth.token}` } }
+      );
+      const createdProfile = profileRes.data?.data?.profile;
+      if (createdProfile?.provider_id) {
+        auth.user = { ...auth.user, provider_id: createdProfile.provider_id };
+      }
+    } catch (profileErr) {
+      console.warn('Account created, but initial machinery profile failed:', profileErr.message);
+      auth.profileSetupWarning = profileErr.message;
     }
   }
 

@@ -13,11 +13,14 @@ import {
   Menu, 
   X, 
   Globe, 
-  PhoneCall
+  PhoneCall,
+  Tractor,
+  CalendarCheck
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { useToast } from '../context/ToastContext';
+import NotificationBell from './machinery/NotificationBell';
 
 export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
@@ -119,12 +122,30 @@ export default function Navbar() {
               <TrendingUp className="w-4 h-4 text-emerald-600" />
               {t('nav.cropPrices')}
             </NavLink>
+            <NavLink to="/machinery" className={`${navLinkClass} whitespace-nowrap`}>
+              <Tractor className="w-4 h-4 text-emerald-600" />
+              Machinery
+            </NavLink>
 
             {/* Role specific dashboard shortcuts */}
             {isAuthenticated && user?.role === 'farmer' && (
               <NavLink to="/farmer-dashboard" className={navLinkClass}>
                 <LayoutDashboard className="w-4 h-4 text-[#1F6F43]" />
                 {t('nav.dashboard')}
+              </NavLink>
+            )}
+
+            {isAuthenticated && user?.role === 'farmer' && (
+              <NavLink to="/my-bookings" className={`${navLinkClass} whitespace-nowrap`}>
+                <CalendarCheck className="w-4 h-4 text-[#1F6F43]" />
+                Bookings
+              </NavLink>
+            )}
+
+            {isAuthenticated && user?.role === 'machine_owner' && (
+              <NavLink to="/machine-owner/dashboard" className={`${navLinkClass} whitespace-nowrap`}>
+                <Tractor className="w-4 h-4 text-amber-600" />
+                My Machines
               </NavLink>
             )}
 
@@ -147,6 +168,7 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-3">
             {isAuthenticated ? (
               <div className="flex items-center gap-2">
+                <NotificationBell />
                 <Link
                   to="/profile"
                   className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 transition-all text-sm font-medium text-slate-700"
@@ -232,6 +254,14 @@ export default function Navbar() {
             <TrendingUp className="w-5 h-5 text-emerald-600" />
             {t('nav.cropPrices')}
           </NavLink>
+          <NavLink
+            to="/machinery"
+            onClick={() => setMobileMenuOpen(false)}
+            className={mobileNavLinkClass}
+          >
+            <Tractor className="w-5 h-5 text-emerald-600" />
+            Book Farm Machinery
+          </NavLink>
 
           {isAuthenticated && user?.role === 'farmer' && (
             <NavLink
@@ -241,6 +271,28 @@ export default function Navbar() {
             >
               <LayoutDashboard className="w-5 h-5 text-[#1F6F43]" />
               {t('nav.dashboard')}
+            </NavLink>
+          )}
+
+          {isAuthenticated && user?.role === 'farmer' && (
+            <NavLink
+              to="/my-bookings"
+              onClick={() => setMobileMenuOpen(false)}
+              className={mobileNavLinkClass}
+            >
+              <CalendarCheck className="w-5 h-5 text-[#1F6F43]" />
+              My Machinery Bookings
+            </NavLink>
+          )}
+
+          {isAuthenticated && user?.role === 'machine_owner' && (
+            <NavLink
+              to="/machine-owner/dashboard"
+              onClick={() => setMobileMenuOpen(false)}
+              className={mobileNavLinkClass}
+            >
+              <Tractor className="w-5 h-5 text-amber-600" />
+              My Machines & Bookings
             </NavLink>
           )}
 

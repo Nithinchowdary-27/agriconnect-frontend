@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import AdminMachineryPanel from '../components/machinery/AdminMachineryPanel';
 import { 
   ShieldCheck, 
   Users, 
@@ -450,6 +451,8 @@ export default function AdminDashboard() {
           </table>
         </div>
       </div>
+
+      <AdminMachineryPanel />
 
       {/* Add Crop Price Modal */}
       {showAddCropModal && (
