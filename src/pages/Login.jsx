@@ -113,7 +113,7 @@ export default function Login() {
             </button>
             <button
               type="button"
-              onClick={() => fillDemoAccount('ramesh.store@agriconnect.com', 'Password@123')}
+              onClick={() => fillDemoAccount('9876543212', 'Password@123')}
               className="px-2.5 py-2 rounded-lg bg-white border border-amber-300 text-amber-800 font-bold text-xs hover:bg-amber-100 transition-colors shadow-2xs"
             >
               Store Owner
@@ -127,7 +127,7 @@ export default function Login() {
             </button>
             <button
               type="button"
-              onClick={() => fillDemoAccount('admin@agriconnect.com', 'Admin@123')}
+              onClick={() => fillDemoAccount('nithinchowdarybikkasani@gmail.com', '')}
               className="px-2.5 py-2 rounded-lg bg-white border border-indigo-300 text-indigo-800 font-bold text-xs hover:bg-indigo-100 transition-colors shadow-2xs"
             >
               Admin
