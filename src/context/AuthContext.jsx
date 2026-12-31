@@ -26,8 +26,8 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const login = async ({ email, password }) => {
-    const data = await api.login({ email, password });
+  const login = async ({ identifier, email, phone, password }) => {
+    const data = await api.login({ identifier: identifier ?? email ?? phone, password });
     setUser(data.user);
     setToken(data.token);
     localStorage.setItem('agri_token', data.token);

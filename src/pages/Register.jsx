@@ -26,7 +26,6 @@ export default function Register() {
 
   const [role, setRole] = useState(initialRole);
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -87,8 +86,18 @@ export default function Register() {
     e.preventDefault();
     setError('');
 
-    if (!name.trim() || !email.trim() || !phone.trim() || !password.trim()) {
+    if (!name.trim() || !phone.trim() || !password.trim()) {
       setError('Please fill in all required fields.');
+      return;
+    }
+
+    const phoneDigits = phone.replace(/\D/g, '');
+    const isValidMobile =
+      phoneDigits.length === 10 ||
+      (phoneDigits.length === 11 && phoneDigits.startsWith('0')) ||
+      (phoneDigits.length === 12 && phoneDigits.startsWith('91'));
+    if (!isValidMobile) {
+      setError('Please enter a valid 10-digit mobile number.');
       return;
     }
 
@@ -147,7 +156,6 @@ export default function Register() {
       setSubmitting(true);
       const user = await register({
         name,
-        email,
         phone,
         password,
         role,
@@ -211,7 +219,7 @@ export default function Register() {
               }`}
             >
               <User className="w-4 h-4" />
-              <span>Farmer (రైతు)</span>
+              <span>Farmer</span>
             </button>
             <button
               type="button"
@@ -265,41 +273,27 @@ export default function Register() {
             </div>
           </div>
 
-          {/* Email & Phone */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Email Address
-              </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@domain.com"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800"
-                />
-              </div>
+          {/* Mobile Number */}
+          <div>
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
+              Mobile Number (10 digits) *
+            </label>
+            <div className="relative">
+              <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                required
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                placeholder="e.g. 9876543210"
+                className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800"
+              />
             </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">
-                Phone Number
-              </label>
-              <div className="relative">
-                <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="tel"
-                  required
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="+91 98765 43210"
-                  className="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800"
-                />
-              </div>
-            </div>
+            <p className="text-[11px] text-slate-500 mt-1">
+              You will use this mobile number to sign in.
+            </p>
           </div>
 
           {/* Store Owner specific fields */}

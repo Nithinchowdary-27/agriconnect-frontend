@@ -1,10 +1,26 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { Sprout, Mail, Lock, Eye, EyeOff, LogIn, UserCheck, Shield,
-  Tractor
-} from 'lucide-react';
+import { Sprout, Phone, Lock, Eye, EyeOff, LogIn, UserCheck } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+
+function isValidIdentifier(raw) {
+  const value = raw.trim();
+  if (!value) return { ok: false, message: 'Please enter your mobile number (or admin email).' };
+  if (value.includes('@')) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)
+      ? { ok: true }
+      : { ok: false, message: 'Please enter a valid email address.' };
+  }
+  const digits = value.replace(/\D/g, '');
+  const ok =
+    digits.length === 10 ||
+    (digits.length === 11 && digits.startsWith('0')) ||
+    (digits.length === 12 && digits.startsWith('91'));
+  return ok
+    ? { ok: true }
+    : { ok: false, message: 'Please enter a valid 10-digit mobile number.' };
+}
 
 export default function Login() {
   const { login } = useAuth();
@@ -12,7 +28,7 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [email, setEmail] = useState('');
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -24,17 +40,21 @@ export default function Login() {
     e.preventDefault();
     setError('');
 
-    if (!email.trim() || !password.trim()) {
-      setError('Please provide both email and password.');
+    const check = isValidIdentifier(identifier);
+    if (!check.ok) {
+      setError(check.message);
+      return;
+    }
+    if (!password.trim()) {
+      setError('Please enter your password.');
       return;
     }
 
     try {
       setSubmitting(true);
-      const user = await login({ email, password });
+      const user = await login({ identifier: identifier.trim(), password });
       showToast(`Welcome back, ${user.name}!`, 'success');
 
-      // Smart redirection based on role
       if (from) {
         navigate(from, { replace: true });
       } else if (user.role === 'farmer') {
@@ -56,8 +76,8 @@ export default function Login() {
     }
   };
 
-  const fillDemoAccount = (demoEmail, demoPassword) => {
-    setEmail(demoEmail);
+  const fillDemoAccount = (demoIdentifier, demoPassword) => {
+    setIdentifier(demoIdentifier);
     setPassword(demoPassword);
     setError('');
   };
@@ -65,7 +85,6 @@ export default function Login() {
   return (
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full bg-white rounded-3xl border border-slate-200/90 shadow-xl p-8 sm:p-10 space-y-6">
-        {/* Header */}
         <div className="text-center">
           <div className="w-14 h-14 bg-gradient-to-tr from-[#1B3A2D] to-[#1F6F43] rounded-2xl flex items-center justify-center text-white mx-auto shadow-md mb-3">
             <Sprout className="w-8 h-8 text-emerald-300" />
@@ -74,7 +93,7 @@ export default function Login() {
             Sign In to AgriConnect
           </h2>
           <p className="text-xs text-slate-500 mt-1">
-            Access store inventories, farm machinery bookings, market rates, and farmer tools
+            Use your 10-digit mobile number to access your account
           </p>
         </div>
 
@@ -101,7 +120,7 @@ export default function Login() {
             </button>
             <button
               type="button"
-              onClick={() => fillDemoAccount('suresh.machine@agriconnect.com', 'Password@123')}
+              onClick={() => fillDemoAccount('9876543211', 'Password@123')}
               className="px-2.5 py-2 rounded-lg bg-white border border-teal-300 text-teal-800 font-bold text-xs hover:bg-teal-100 transition-colors shadow-2xs"
             >
               Machine Owner
@@ -116,32 +135,33 @@ export default function Login() {
           </div>
         </div>
 
-        {/* Error message */}
         {error && (
           <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
             {error}
           </div>
         )}
 
-        {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Email Address
+              Mobile Number (or Admin Email)
             </label>
             <div className="relative">
-              <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Phone className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
-                type="email"
-                name="email"
-                autoComplete="email"
+                type="text"
+                name="identifier"
+                autoComplete="username"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="e.g. lakshmi.farmer@agriconnect.com"
+                value={identifier}
+                onChange={(e) => setIdentifier(e.target.value)}
+                placeholder="e.g. 9876543210 or admin@agriconnect.com"
                 className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-slate-200 focus:outline-none focus:border-[#1F6F43] text-sm text-slate-800 font-medium"
               />
             </div>
+            <p className="text-[11px] text-slate-500 mt-1">
+              Farmers, Store Owners &amp; Machine Owners: enter 10-digit mobile number. Admin: enter email.
+            </p>
           </div>
 
           <div>
@@ -155,6 +175,8 @@ export default function Login() {
               <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type={showPassword ? 'text' : 'password'}
+                name="password"
+                autoComplete="current-password"
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -178,11 +200,10 @@ export default function Login() {
             className="w-full py-3.5 bg-[#1F6F43] hover:bg-[#1B3A2D] text-white font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-2 text-sm disabled:opacity-50"
           >
             <LogIn className="w-4 h-4" />
-            <span>{submitting ? 'Authenticating...' : 'Sign In'}</span>
+            <span>{submitting ? 'Signing In...' : 'Sign In'}</span>
           </button>
         </form>
 
-        {/* Footer */}
         <div className="pt-4 border-t border-slate-100 text-center text-xs text-slate-600">
           Don't have an account yet?{' '}
           <Link to="/register" className="font-bold text-[#1F6F43] hover:underline">

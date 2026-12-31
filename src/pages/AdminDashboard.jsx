@@ -417,7 +417,7 @@ export default function AdminDashboard() {
                 <tr key={u.user_id} className="hover:bg-slate-50/70">
                   <td className="py-3.5 px-5">
                     <div className="font-bold text-slate-800 text-xs sm:text-sm">{u.name}</div>
-                    <div className="text-[11px] text-slate-400">{u.email}</div>
+                    <div className="text-[11px] text-slate-400">{u.email?.endsWith('@phone.agriconnect.local') ? u.phone : u.email}</div>
                   </td>
                   <td className="py-3.5 px-5">
                     <span

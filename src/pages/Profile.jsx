@@ -51,7 +51,7 @@ export default function Profile() {
               </span>
             </div>
             <p className="text-xs text-slate-500 font-medium">
-              AgriConnect Verified Member • {user.email}
+              AgriConnect Verified Member • {user.email?.endsWith('@phone.agriconnect.local') ? user.phone : user.email}
             </p>
           </div>
         </div>

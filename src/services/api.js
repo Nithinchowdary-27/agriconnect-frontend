@@ -202,11 +202,20 @@ function sortSearchResults(results, sortBy) {
    AUTH SERVICES
    ========================================================================= */
 
-export async function login({ email, password }) {
-  const response = await apiClient.post('/auth/login', {
-    email: String(email || '').trim(),
-    password
-  });
+function normalizeClientPhone(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 10) return digits;
+  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
+  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
+  return cleanPhoneNumber(raw);
+}
+
+export async function login({ identifier, email, phone, password }) {
+  const rawValue = String(identifier ?? email ?? phone ?? '').trim();
+  const payload = rawValue.includes('@')
+    ? { identifier: rawValue, email: rawValue, password }
+    : { identifier: normalizeClientPhone(rawValue), password };
+  const response = await apiClient.post('/auth/login', payload);
   const data = response.data?.data || {};
   if (data.refresh_token) {
     localStorage.setItem('agri_refresh_token', data.refresh_token);
@@ -219,19 +228,25 @@ export async function login({ email, password }) {
 }
 
 export async function register(userData) {
-  const cleanPhone = cleanPhoneNumber(userData.phone);
+  const cleanPhone = normalizeClientPhone(userData.phone);
   const cleanEmail = String(userData.email || '').trim();
-
-  await apiClient.post('/auth/register', {
+  const payload = {
     name: String(userData.name || '').trim(),
-    email: cleanEmail,
     phone: cleanPhone,
     password: userData.password,
     role: ['store_owner', 'machine_owner'].includes(userData.role) ? userData.role : 'farmer'
-  });
+  };
+  if (cleanEmail) {
+    payload.email = cleanEmail;
+  }
+
+  await apiClient.post('/auth/register', payload);
 
   // Backend register returns { user } only, so auto-login to obtain JWT tokens
-  const auth = await login({ email: cleanEmail, password: userData.password });
+  const auth = await login({
+    identifier: cleanEmail || cleanPhone,
+    password: userData.password
+  });
 
   if (userData.role === 'store_owner' && userData.storeName && auth.token) {
     try {
